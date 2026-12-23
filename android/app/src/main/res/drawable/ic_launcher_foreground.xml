@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle shadow underneath Wish Coin -->
+    <path
+        android:fillColor="#44221666"
+        android:pathData="M54,32.5 A23.5,23.5 0 1,0 54,79.5 A23.5,23.5 0 1,0 54,32.5 Z" />
+
+    <!-- Sculpted Golden-Peach Wish Coin Medallion (inside 66dp safe zone) -->
+    <path
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFFFF5D6"
+        android:pathData="M54,30.5 A23.5,23.5 0 1,0 54,77.5 A23.5,23.5 0 1,0 54,30.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="34"
+                android:startY="32"
+                android:endX="74"
+                android:endY="76"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFE6A8" />
+                <item android:offset="0.5" android:color="#FFFFAE70" />
+                <item android:offset="1.0" android:color="#FFF27E42" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner subtle rim -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#AAFFF7E2"
+        android:strokeWidth="1.2"
+        android:pathData="M54,35.8 A18.2,18.2 0 1,0 54,72.2 A18.2,18.2 0 1,0 54,35.8 Z" />
+
+    <!-- Central Wish 4-point Sparkle Star -->
+    <path
+        android:fillColor="#FFFFFDF6"
+        android:strokeColor="#FF7A3414"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:pathData="M54,38.5 L58.2,49.8 L69.5,54 L58.2,58.2 L54,69.5 L49.8,58.2 L38.5,54 L49.8,49.8 Z" />
+
+    <!-- Companion sparkles -->
+    <path
+        android:fillColor="#FFFFE09E"
+        android:pathData="M78,24 L79.7,28.6 L84.3,30.3 L79.7,32 L78,36.6 L76.3,32 L71.7,30.3 L76.3,28.6 Z" />
+    <path
+        android:fillColor="#FFCDEEDC"
+        android:pathData="M30,73.5 A3.5,3.5 0 1,0 30,80.5 A3.5,3.5 0 1,0 30,73.5 Z" />
+</vector>
