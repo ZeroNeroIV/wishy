@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wishy — Design System & Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Wishy Color Palette mapped to Material Design 3 Roles (Light) */
+  --md-sys-color-primary: #6555D8;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EEEAFF;
+  --md-sys-color-on-primary-container: #2D1F8A;
+
+  --md-sys-color-secondary: #FF9B62;
+  --md-sys-color-on-secondary: #4A200A;
+  --md-sys-color-secondary-container: #FFF0E6;
+  --md-sys-color-on-secondary-container: #6E3314;
+
+  --md-sys-color-tertiary: #2C9E6F;
+  --md-sys-color-tertiary-container: #CDEEDC;
+  --md-sys-color-on-tertiary-container: #134A33;
+
+  --md-sys-color-surface: #F8F6F1;
+  --md-sys-color-surface-lowest: #FFFEFA;
+  --md-sys-color-surface-low: #F3F0F9;
+  --md-sys-color-surface-high: #EAE5F5;
+  --md-sys-color-on-surface: #26233A;
+  --md-sys-color-on-surface-variant: #6D6980;
+  --md-sys-color-outline-variant: #E7E3F0;
+
+  /* Intentional 3-Tier M3 Shape Scale */
+  --shape-pill: 999px;        /* Tier 1: Floating chrome, switches, chips, coin badges, meters */
+  --shape-hero: 14px;         /* Tier 2A: Featured containers & tactile FAB */
+  --shape-card: 10px;         /* Tier 2B: All main-screen content cards & rows */
+  --shape-tile: 8px;          /* Tier 3: Concentric nested icon tiles & compact buttons */
+
+  /* Unified Overhead-Light Shadow System (Light from top/above) */
+  --shadow-hero: inset 0 1.5px 0 rgba(255, 255, 255, 0.34), 0 4px 0 #4738B2, 0 14px 26px rgba(85, 68, 200, 0.28);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2.5px 0 #DDD7EA, 0 7px 14px rgba(38, 35, 58, 0.08);
+  --shadow-card-hl: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2.5px 0 #BDB3F2, 0 8px 16px rgba(101, 85, 216, 0.14);
+  --shadow-mint: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2.5px 0 #A2D8BC, 0 7px 14px rgba(44, 158, 111, 0.14);
+  --shadow-tile: inset 0 1px 0 rgba(255, 255, 255, 0.70), 0 2px 0 rgba(38, 35, 58, 0.10), 0 3px 6px rgba(38, 35, 58, 0.06);
+  --shadow-chip: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #DBD5EA, 0 4px 8px rgba(38, 35, 58, 0.07);
+  --shadow-chip-primary: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 0 #4637B0, 0 5px 10px rgba(101, 85, 216, 0.24);
+
+  /* Sculpted Tactile Dock Tokens (Light) */
+  --phone-bezel: #1B1928;
+  --phone-screen: #FAF8F4;
+  --phone-card: #FFFFFF;
+  --dock-shell-top: #FFFFFF;
+  --dock-shell-bot: #F2EEFA;
+  --dock-shell-lip: #D1C9E6;
+  --dock-border: rgba(101, 85, 216, 0.16);
+  --dock-shadow: 0 13px 26px rgba(38, 35, 58, 0.16), 0 3.5px 0 var(--dock-shell-lip), inset 0 1.5px 0 #FFFFFF;
+  --track-bg: #E4DEF2;
+  --track-shadow: inset 0 2.5px 6px rgba(38, 35, 58, 0.17), inset 0 1px 2px rgba(38, 35, 58, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+  --key-idle-bg: transparent;
+  --key-idle-divider: rgba(101, 85, 216, 0.11);
+  --switch-top: #7B6BF0;
+  --switch-mid: #6352DA;
+  --switch-bot: #5443C4;
+  --switch-lip: #3C2D9C;
+  --switch-glow: rgba(91, 74, 212, 0.42);
+  --fab-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.52), 0 3.5px 0 #CC6128, 0 11px 22px rgba(255, 139, 77, 0.40);
+  --card-shadow: 0 22px 64px rgba(53, 41, 103, 0.12);
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+}
+
+[data-theme="dark"] {
+  --md-sys-color-primary: #A99DFF;
+  --md-sys-color-on-primary: #1E1359;
+  --md-sys-color-primary-container: #392E7A;
+  --md-sys-color-on-primary-container: #EAE5FF;
+
+  --md-sys-color-secondary: #FFB284;
+  --md-sys-color-on-secondary: #4A200A;
+  --md-sys-color-secondary-container: #563222;
+  --md-sys-color-on-secondary-container: #FFE3D1;
+
+  --md-sys-color-tertiary: #6DD9A8;
+  --md-sys-color-tertiary-container: #1C4A36;
+  --md-sys-color-on-tertiary-container: #CDEEDC;
+
+  --md-sys-color-surface: #151320;
+  --md-sys-color-surface-lowest: #1D1B2B;
+  --md-sys-color-surface-low: #252236;
+  --md-sys-color-surface-high: #2F2B44;
+  --md-sys-color-on-surface: #F4F1FA;
+  --md-sys-color-on-surface-variant: #ABA6BF;
+  --md-sys-color-outline-variant: #322E47;
+
+  --shadow-hero: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #382A94, 0 14px 28px rgba(0, 0, 0, 0.44);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2.5px 0 #110F1C, 0 7px 14px rgba(0, 0, 0, 0.34);
+  --shadow-card-hl: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2.5px 0 #4B3EA8, 0 8px 16px rgba(0, 0, 0, 0.38);
+  --shadow-mint: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2.5px 0 #103224, 0 7px 14px rgba(0, 0, 0, 0.30);
+  --shadow-tile: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 2px 0 rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.22);
+  --shadow-chip: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #110F1C, 0 4px 8px rgba(0, 0, 0, 0.26);
+  --shadow-chip-primary: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 #382A94, 0 5px 10px rgba(0, 0, 0, 0.36);
+
+  --phone-bezel: #0D0C14;
+  --phone-screen: #171524;
+  --phone-card: #221F33;
+  --dock-shell-top: #2E2A45;
+  --dock-shell-bot: #221F35;
+  --dock-shell-lip: #110F1D;
+  --dock-border: rgba(169, 157, 255, 0.20);
+  --dock-shadow: 0 14px 30px rgba(0, 0, 0, 0.52), 0 3.5px 0 var(--dock-shell-lip), inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
+  --track-bg: #141222;
+  --track-shadow: inset 0 2.5px 7px rgba(0, 0, 0, 0.60), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --key-idle-bg: transparent;
+  --key-idle-divider: rgba(169, 157, 255, 0.12);
+  --switch-top: #8A7BF7;
+  --switch-mid: #6E5CE4;
+  --switch-bot: #5B49CC;
+  --switch-lip: #3C2D9C;
+  --switch-glow: rgba(110, 92, 228, 0.48);
+  --fab-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.45), 0 3.5px 0 #B55422, 0 12px 24px rgba(255, 155, 98, 0.32);
+  --card-shadow: 0 24px 68px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(101, 85, 216, 0.14) 0%, transparent 38%),
+    radial-gradient(ellipse at 92% 14%, rgba(255, 155, 98, 0.16) 0%, transparent 34%),
+    radial-gradient(ellipse at 50% 95%, rgba(205, 238, 220, 0.18) 0%, transparent 40%),
+    var(--md-sys-color-surface);
+  font-family: var(--font-body);
+  color: var(--md-sys-color-on-surface);
+  transition: background-color 0.25s var(--ease-emphasized), color 0.25s var(--ease-emphasized);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ms {
+  font-family: 'Material Symbols Rounded';
+  font-weight: 500;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+.ms.filled { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 36px 28px 68px; }
+
+/* Header */
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 52px;
+}
+.brand {
+  font-family: var(--font-display); font-weight: 800; font-size: 26px; letter-spacing: -0.03em;
+  display: inline-flex; align-items: center; gap: 11px; color: var(--md-sys-color-on-surface);
+}
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, #7464E8, #5746C9);
+  box-shadow: 0 8px 18px rgba(101, 85, 216, 0.34); flex-shrink: 0;
+}
+.top-right { display: flex; align-items: center; gap: 12px; }
+.tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border-radius: var(--shape-pill); border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-lowest); color: var(--md-sys-color-on-surface);
+  font-family: var(--font-body); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: transform 0.2s var(--ease-emphasized), border-color 0.2s;
+}
+.theme-toggle:hover { border-color: var(--md-sys-color-primary); transform: translateY(-1px); }
+.theme-toggle .ms { font-size: 16px; color: var(--md-sys-color-primary); }
+
+/* Hero */
+.hero {
+  display: grid; grid-template-columns: minmax(280px, 0.92fr) minmax(320px, 1.18fr);
+  gap: 36px; align-items: center; margin-bottom: 68px;
+}
+.kicker {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px;
+  border-radius: var(--shape-pill); background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.kicker .ms { font-size: 15px; }
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(38px, 4.6vw, 60px);
+  line-height: 1.04; letter-spacing: -0.04em; margin: 16px 0 18px; max-width: 540px;
+}
+.hero-copy {
+  font-size: 16px; line-height: 1.68; color: var(--md-sys-color-on-surface-variant);
+  max-width: 490px; margin: 0;
+}
+.hero-note {
+  display: flex; gap: 13px; align-items: center; margin-top: 26px; padding: 13px 16px;
+  border-radius: var(--shape-hero); background: var(--md-sys-color-surface-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant); max-width: 470px;
+  font-size: 13px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant);
+}
+.hero-note b { color: var(--md-sys-color-on-surface); }
+
+.coin-badge {
+  width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center;
+  animation: coin-float 3.4s ease-in-out infinite;
+}
+.coin-inline-sm { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; flex-shrink: 0; }
+
+@keyframes coin-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-badge { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Phone Mockups */
+.mockups { display: flex; gap: 20px; justify-content: center; align-items: flex-start; }
+.phone-col { display: flex; flex-direction: column; align-items: center; }
+.phone-col.offset { margin-top: 24px; }
+.phone {
+  width: 294px; background: var(--phone-bezel); padding: 9px; border-radius: 42px;
+  box-shadow: var(--card-shadow); position: relative;
+}
+.screen {
+  background: var(--phone-screen); border-radius: 34px; height: 618px;
+  overflow: hidden; position: relative; display: flex; flex-direction: column;
+}
+
+.status-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px 4px; font-size: 11px; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface);
+  position: relative; flex-shrink: 0;
+}
+.camera-pill {
+  width: 70px; height: 18px; background: var(--phone-bezel); border-radius: var(--shape-pill);
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+}
+.status-icons { display: inline-flex; align-items: center; gap: 5px; color: var(--md-sys-color-on-surface); }
+
+/* Multi-Page Container inside Interactive Phone */
+.page-viewport {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.page-view {
+  position: absolute;
+  inset: 0;
+  padding: 6px 15px 148px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(18px) scale(0.975);
+  transition: opacity 0.28s var(--ease-emphasized), transform 0.34s var(--ease-emphasized);
+}
+.page-view::-webkit-scrollbar { display: none; }
+.page-view.plan-body { padding-bottom: 92px; }
+.page-view.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+}
+.page-view.exit-left {
+  opacity: 0;
+  transform: translateX(-18px) scale(0.975);
+}
+.page-view.exit-right {
+  opacity: 0;
+  transform: translateX(18px) scale(0.975);
+}
+
+/* Static Plan Phone scrollable body */
+.screen-body {
+  padding: 6px 15px 92px; flex: 1; overflow-y: auto; scrollbar-width: none;
+}
+.screen-body::-webkit-scrollbar { display: none; }
+
+.screen-fade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 76px;
+  background: linear-gradient(to top, var(--phone-screen) 42%, rgba(250, 248, 244, 0) 100%);
+  pointer-events: none; z-index: 8;
+}
+[data-theme="dark"] .screen-fade {
+  background: linear-gradient(to top, var(--phone-screen) 42%, rgba(23, 21, 36, 0) 100%);
+}
+
+/* Greeting & Top Bars */
+.greet { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+.screen-title {
+  font-family: var(--font-display); font-weight: 800; font-size: 17.5px; letter-spacing: -0.03em;
+  margin: 0; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.sun-icon { color: var(--md-sys-color-secondary); font-size: 17px; }
+.sub { font-size: 10.5px; color: var(--md-sys-color-on-surface-variant); margin-top: 2px; }
+.avatar-btn {
+  width: 36px; height: 36px; border-radius: var(--shape-pill);
+  background: var(--md-sys-color-secondary-container);
+  border: 1.5px solid rgba(255, 155, 98, 0.35); display: grid; place-items: center; flex-shrink: 0;
+  box-shadow: var(--shadow-tile);
+}
+.icon-btn-tonal {
+  width: 34px; height: 34px; border-radius: var(--shape-tile);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container); display: grid; place-items: center; flex-shrink: 0;
+  box-shadow: var(--shadow-tile);
+}
+.icon-btn-tonal .ms { font-size: 18px; }
+
+/* Budget Hero Card — Tier 2A (14px slightly rounded + overhead-lit bottom depth) */
+.budget {
+  background: linear-gradient(180deg, #7464E8 0%, #6151D4 100%);
+  border-radius: var(--shape-hero); padding: 13px 15px; color: #FFFFFF; margin-top: 10px;
+  position: relative; overflow: hidden; box-shadow: var(--shadow-hero);
+}
+.budget-bg-motif {
+  position: absolute; right: -14px; top: -16px; width: 96px; height: 96px;
+  opacity: 0.14; pointer-events: none;
+}
+.budget-line {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9;
+}
+.budget-line .ms { font-size: 17px; opacity: 0.85; }
+.budget-num {
+  font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: -0.03em;
+  line-height: 1.08; margin: 6px 0 2px; display: flex; align-items: center; gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.budget-num small { font-family: var(--font-body); font-weight: 500; font-size: 11px; opacity: 0.88; }
+.meter {
+  height: 6px; background: rgba(255, 255, 255, 0.26); border-radius: var(--shape-pill);
+  margin: 10px 0 7px; overflow: hidden;
+}
+.meter i {
+  display: block; width: 58%; height: 100%;
+  background: linear-gradient(90deg, #FFD69C, #FF9B62); border-radius: var(--shape-pill);
+}
+.budget-foot {
+  display: flex; justify-content: space-between; font-size: 10px; font-weight: 600;
+  opacity: 0.92; font-variant-numeric: tabular-nums;
+}
+
+/* Section Headers */
+.section-row { display: flex; justify-content: space-between; align-items: center; margin: 11px 0 7px; }
+.section-row b { font-family: var(--font-display); font-weight: 700; font-size: 13.5px; letter-spacing: -0.01em; }
+.link-chip {
+  display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 700;
+  color: var(--md-sys-color-primary);
+}
+.link-chip .ms { font-size: 14px; }
+
+/* Main-Screen Content Items — Tier 2B (10px crisp slightly rounded + overhead-lit underside shadow) */
+.goal {
+  background: var(--phone-card); border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-card); padding: 8px 10px; display: flex; gap: 10px;
+  align-items: center; margin-bottom: 9px; box-shadow: var(--shadow-card);
+  transition: transform 0.2s var(--ease-emphasized), box-shadow 0.2s var(--ease-emphasized);
+}
+.goal:hover { transform: translateY(-1px); }
+
+/* Nested Icon Tiles — Tier 3 (8px concentric inner radius + subtle bottom depth) */
+.thumb {
+  width: 40px; height: 40px; border-radius: var(--shape-tile);
+  display: grid; place-items: center; flex-shrink: 0; box-shadow: var(--shadow-tile);
+}
+.thumb.violet { background: var(--md-sys-color-primary-container); }
+.thumb.peach { background: var(--md-sys-color-secondary-container); }
+.thumb.mint { background: var(--md-sys-color-tertiary-container); }
+
+.goal-info { min-width: 0; flex: 1; }
+.goal-info b {
+  font-size: 11.5px; font-weight: 700; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.goal-info small {
+  font-size: 9.5px; color: var(--md-sys-color-on-surface-variant); display: block;
+  margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Interactive Badges & Chips — Tier 1 (999px Full Pill + crisp bottom depth) */
+.goal-cost {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800;
+  font-variant-numeric: tabular-nums; padding: 4px 8px; border-radius: var(--shape-pill);
+  background: var(--md-sys-color-surface-low); color: var(--md-sys-color-on-surface);
+  flex-shrink: 0; box-shadow: var(--shadow-chip);
+}
+
+.progress-pill {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px;
+  border-radius: var(--shape-card); background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container); font-size: 10.5px; line-height: 1.4;
+  margin-top: 2px; box-shadow: var(--shadow-mint);
+}
+.progress-pill .ms { font-size: 17px; flex-shrink: 0; }
+
+/* Filter chips row (Wishes tab) */
+.filter-chips { display: flex; gap: 6px; margin: 11px 0 11px; overflow: hidden; padding-bottom: 3px; }
+.f-chip {
+  padding: 5px 10px; border-radius: var(--shape-pill); font-size: 10px; font-weight: 700;
+  background: var(--phone-card); color: var(--md-sys-color-on-surface-variant);
+  border: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap;
+  box-shadow: var(--shadow-chip);
+}
+.f-chip.active {
+  background: linear-gradient(180deg, #7464E8 0%, #5D4DD0 100%);
+  color: var(--md-sys-color-on-primary); border-color: #5443C4;
+  box-shadow: var(--shadow-chip-primary);
+}
+
+/* Profile / MCP cards (You tab) */
+.setting-card {
+  background: var(--phone-card); border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-card); padding: 10px 11px; margin-bottom: 9px;
+  box-shadow: var(--shadow-card);
+}
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.setting-row b { font-size: 11.5px; display: block; }
+.setting-row small { font-size: 9.5px; color: var(--md-sys-color-on-surface-variant); display: block; margin-top: 1px; }
+.status-dot-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
+  border-radius: var(--shape-pill); font-size: 9.5px; font-weight: 700;
+  background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);
+}
+.status-dot-pill::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--md-sys-color-tertiary);
+}
+
+/* TRULY FLOATING TACTILE FAB — Tier 2A (14px tactile squircle) */
+.fab {
+  position: absolute; bottom: 84px; right: 16px; z-index: 20;
+  width: 48px; height: 48px; border: 0; border-radius: var(--shape-hero);
+  background: linear-gradient(180deg, #FFB07E 0%, #FF8E50 100%); color: #4A200A;
+  display: grid; place-items: center; cursor: pointer; box-shadow: var(--fab-shadow);
+  transition: transform 0.24s var(--ease-spring), opacity 0.2s var(--ease-emphasized), box-shadow 0.2s;
+}
+.fab:hover { transform: translateY(-2px); }
+.fab:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 1px 0 #CC6128, 0 4px 10px rgba(255, 139, 77, 0.3);
+}
+.fab.hidden { opacity: 0; pointer-events: none; transform: scale(0.75) translateY(10px); }
+.fab .ms { font-size: 24px; font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24; }
+
+/* DETACHED SCULPTED FLOATING BOTTOM BAR — Precision-Flush Track & Switch Geometry */
+.floating-nav {
+  position: absolute; bottom: 14px; left: 13px; right: 13px; z-index: 15;
+  padding: 5px; border-radius: var(--shape-pill);
+  background: linear-gradient(180deg, var(--dock-shell-top) 0%, var(--dock-shell-bot) 100%);
+  border: 1px solid var(--dock-border); box-shadow: var(--dock-shadow);
+}
+
+/* Zero internal padding/gap so leftmost & rightmost switch arcs trace the track walls flush */
+.nav-track {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  padding: 0; border-radius: var(--shape-pill); background: var(--track-bg);
+  box-shadow: var(--track-shadow); --active-index: 0;
+}
+
+/* Soft luminous trail flowing between old & new buttons inside the recessed groove */
+.nav-trail {
+  position: absolute; top: 2px; bottom: 2px; left: 0; width: 0;
+  border-radius: var(--shape-pill);
+  background: linear-gradient(90deg, rgba(123, 107, 240, 0.18), rgba(123, 107, 240, 0.44), rgba(255, 178, 118, 0.34));
+  opacity: 0; pointer-events: none; z-index: 0;
+  transition: opacity 0.28s ease-out;
+}
+.nav-trail.show { opacity: 1; transition: opacity 0.08s ease-in; }
+
+/* Sliding 3D raised switch cap: exact 25% width & full track height so edges kiss track corners */
+.nav-switch {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: 25%; border-radius: var(--shape-pill);
+  background: linear-gradient(180deg, var(--switch-top) 0%, var(--switch-mid) 60%, var(--switch-bot) 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
+    inset 0 -1.5px 2px rgba(40, 27, 128, 0.34),
+    0 3px 0 var(--switch-lip),
+    0 8px 16px var(--switch-glow);
+  transform: translateX(calc(var(--active-index) * 100%)) translateY(-3px) scale(1, 1);
+  transition: transform 0.36s var(--ease-spring), box-shadow 0.24s ease;
+  pointer-events: none; z-index: 1;
+}
+.nav-switch.gliding {
+  transform: translateX(calc(var(--active-index) * 100%)) translateY(-1px) scale(1.06, 0.94);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+    0 1.5px 0 var(--switch-lip),
+    0 5px 12px var(--switch-glow);
+}
+.nav-switch::after {
+  content: ''; position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+  width: 14px; height: 2.5px; border-radius: var(--shape-pill); background: #FFD4A8;
+  box-shadow: 0 0 6px rgba(255, 178, 118, 0.85);
+}
+
+.nav-item {
+  position: relative; z-index: 2; border: 0;
+  background: var(--key-idle-bg);
+  border-radius: var(--shape-pill); padding: 9px 2px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5px;
+  color: var(--md-sys-color-on-surface-variant); font-family: var(--font-body);
+  font-size: 8.5px; font-weight: 700; cursor: pointer;
+  transition: transform 0.34s var(--ease-spring), color 0.22s ease;
+}
+/* Subtle engraved slot dividers between recessed idle slots */
+.nav-item:not(:last-child)::after {
+  content: ''; position: absolute; right: 0; top: 24%; bottom: 24%; width: 1px;
+  background: var(--key-idle-divider); transition: opacity 0.18s ease;
+}
+.nav-item.active::after,
+.nav-item:has(+ .nav-item.active)::after { opacity: 0; }
+
+.nav-item:hover:not(.active) { color: var(--md-sys-color-on-surface); transform: translateY(-0.5px); }
+.nav-item .ms { font-size: 18px; transition: transform 0.28s var(--ease-spring), opacity 0.2s ease; }
+.nav-item.active {
+  color: #FFFFFF; transform: translateY(-3px);
+}
+.nav-item.active .ms {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  transform: scale(1.06);
+}
+
+/* Quick Add Sheet */
+.sheet-backdrop {
+  position: absolute; inset: 0; background: rgba(27, 25, 40, 0.42); z-index: 25;
+  opacity: 0; pointer-events: none; transition: opacity 0.22s var(--ease-emphasized);
+  display: flex; align-items: flex-end; padding: 12px;
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.quick-sheet {
+  width: 100%; background: var(--phone-card); border-radius: 18px; padding: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant); transform: translateY(20px);
+  transition: transform 0.26s var(--ease-emphasized); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+.sheet-backdrop.open .quick-sheet { transform: translateY(0); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.sheet-head b { font-family: var(--font-display); font-size: 15px; }
+.sheet-close {
+  width: 28px; height: 28px; border: 0; border-radius: var(--shape-pill);
+  background: var(--md-sys-color-surface-low); color: var(--md-sys-color-on-surface-variant);
+  display: grid; place-items: center; cursor: pointer;
+}
+.sheet-close .ms { font-size: 16px; }
+.sheet-row {
+  padding: 9px 11px; border-radius: var(--shape-card); background: var(--md-sys-color-surface-low);
+  font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sheet-row strong { color: var(--md-sys-color-on-surface); }
+.sheet-cta {
+  width: 100%; border: 0; border-radius: var(--shape-pill); padding: 10px;
+  background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+  font-family: var(--font-body); font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 4px;
+}
+
+/* Plan Screen Elements */
+.calendar-top { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 9px; }
+.month { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 10px;
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  padding: 5px 10px; border-radius: var(--shape-pill); font-weight: 700; font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-chip);
+}
+.month-strip {
+  display: flex; align-items: center; justify-content: space-between; padding: 4px 6px;
+  background: var(--md-sys-color-surface-low); border-radius: var(--shape-pill); margin-bottom: 12px;
+  box-shadow: var(--track-shadow);
+}
+.month-btn {
+  border: 0; background: transparent; font-family: var(--font-body); font-size: 10px; font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant); padding: 5px 9px; border-radius: var(--shape-pill);
+  cursor: pointer; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.month-btn.active {
+  background: linear-gradient(180deg, #7464E8 0%, #5D4DD0 100%);
+  color: var(--md-sys-color-on-primary);
+  box-shadow: var(--shadow-chip-primary);
+}
+.month-arrow {
+  border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant);
+  display: grid; place-items: center; padding: 2px; cursor: pointer;
+}
+.month-arrow .ms { font-size: 15px; }
+
+.timeline { border-left: 2px solid var(--md-sys-color-primary-container); margin: 8px 0 0 8px; padding-left: 14px; }
+.event {
+  position: relative; margin-bottom: 11px; background: var(--phone-card);
+  border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--shape-card);
+  padding: 9px 10px; box-shadow: var(--shadow-card); transition: border-color 0.2s, transform 0.2s;
+}
+.event.highlighted { border-color: var(--md-sys-color-primary); box-shadow: var(--shadow-card-hl); }
+.event::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--md-sys-color-primary);
+  position: absolute; left: -20px; top: 13px; border: 2px solid var(--phone-screen);
+  box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
+}
+.event-date {
+  font-size: 9px; color: var(--md-sys-color-primary); font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.06em; display: flex; justify-content: space-between; align-items: center;
+}
+.event-main { display: flex; gap: 9px; align-items: center; margin-top: 6px; }
+.event-thumb {
+  width: 34px; height: 34px; border-radius: var(--shape-tile); display: grid; place-items: center;
+  flex-shrink: 0; box-shadow: var(--shadow-tile);
+}
+.event-thumb.mint { background: var(--md-sys-color-tertiary-container); }
+.event-thumb.violet { background: var(--md-sys-color-primary-container); }
+.event-thumb.peach { background: var(--md-sys-color-secondary-container); }
+.event-price {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; flex-shrink: 0;
+}
+
+.phone-label {
+  text-align: center; font-size: 11px; font-weight: 700; color: var(--md-sys-color-on-surface-variant);
+  letter-spacing: 0.08em; margin-top: 14px; text-transform: uppercase;
+}
+
+/* Design System Sections */
+.section-heading { font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: -0.03em; margin: 0 0 8px; }
+.section-desc { color: var(--md-sys-color-on-surface-variant); font-size: 14px; margin: 0 0 24px; }
+
+.principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.principle {
+  background: var(--md-sys-color-surface-lowest); border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-hero); padding: 22px;
+}
+.principle .icon {
+  width: 42px; height: 42px; display: grid; place-items: center; border-radius: var(--shape-card);
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); margin-bottom: 14px;
+}
+.principle .icon.peach { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.principle .icon.mint { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+.principle b { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.principle p { font-size: 13px; line-height: 1.58; color: var(--md-sys-color-on-surface-variant); margin: 8px 0 0; }
+
+.tokens { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+.token-card {
+  background: var(--md-sys-color-surface-lowest); border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-hero); padding: 22px;
+}
+.token-card.wide { grid-column: 1 / -1; }
+.small-label {
+  font-size: 10px; letter-spacing: 0.12em; color: var(--md-sys-color-on-surface-variant);
+  font-weight: 800; text-transform: uppercase;
+}
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.swatch {
+  width: 66px; height: 54px; border-radius: var(--shape-card);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 10px; font-weight: 700; border: 1px solid rgba(38, 35, 58, 0.08);
+}
+.swatch span { font-size: 8.5px; opacity: 0.8; font-weight: 600; }
+.type-sample { font-family: var(--font-display); font-weight: 800; font-size: 26px; letter-spacing: -0.03em; margin-top: 12px; line-height: 1.15; }
+.type-sub { font-size: 13px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.token-note { font-size: 12px; color: var(--md-sys-color-on-surface-variant); line-height: 1.58; margin: 12px 0 0; }
+
+/* 3-Tier Shape Scale Showcase */
+.shape-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.shape-tier {
+  background: var(--md-sys-color-surface-low); border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-card); padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.shape-sample-row { display: flex; align-items: center; gap: 10px; }
+.shape-box {
+  height: 36px; background: var(--md-sys-color-primary-container);
+  border: 2px solid var(--md-sys-color-primary); flex-shrink: 0;
+}
+.shape-box.pill { width: 68px; border-radius: 999px; }
+.shape-box.card { width: 54px; border-radius: 10px; }
+.shape-box.tile { width: 36px; border-radius: 8px; }
+.shape-sample-row b { font-family: var(--font-display); font-size: 13.5px; display: block; }
+.shape-tier small b { font-weight: 700; color: var(--md-sys-color-on-surface); }
+.shape-tier small { font-size: 11px; color: var(--md-sys-color-on-surface-variant); line-height: 1.45; }
+
+/* Zoomed-In Interactive Tactile Dock Showcase */
+.dock-demo-stage {
+  margin-top: 16px; padding: 26px 20px 20px; border-radius: var(--shape-card);
+  background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.floating-nav.demo-large {
+  position: relative; bottom: auto; left: auto; right: auto;
+  width: min(100%, 420px); padding: 7px;
+}
+.floating-nav.demo-large .nav-track { gap: 0; padding: 0; }
+.floating-nav.demo-large .nav-switch {
+  top: 0; bottom: 0; left: 0; width: 25%;
+  transform: translateX(calc(var(--active-index) * 100%)) translateY(-4.5px);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.46),
+    inset 0 -2px 2px rgba(40, 27, 128, 0.35),
+    0 4.5px 0 var(--switch-lip),
+    0 12px 22px var(--switch-glow);
+}
+.floating-nav.demo-large .nav-switch.gliding {
+  transform: translateX(calc(var(--active-index) * 100%)) translateY(-1.5px) scale(1.06, 0.94);
+}
+.floating-nav.demo-large .nav-switch::after { top: 5px; width: 20px; height: 3px; }
+.floating-nav.demo-large .nav-item { padding: 13px 4px 9px; font-size: 11px; gap: 3px; }
+.floating-nav.demo-large .nav-item .ms { font-size: 22px; }
+.floating-nav.demo-large .nav-item.active { transform: translateY(-4.5px); }
+.dock-demo-hint {
+  font-size: 11.5px; color: var(--md-sys-color-on-surface-variant);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dock-demo-hint .ms { font-size: 16px; color: var(--md-sys-color-primary); }
+
+/* Custom Icon Library Showcase */
+.icon-showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-top: 16px; }
+.icon-tile {
+  background: var(--md-sys-color-surface-low); border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-card); padding: 14px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center;
+}
+.icon-tile span { font-size: 11px; font-weight: 700; color: var(--md-sys-color-on-surface); }
+.icon-tile small { font-size: 9.5px; color: var(--md-sys-color-on-surface-variant); margin-top: -6px; }
+
+.ui-icons-row {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid var(--md-sys-color-outline-variant); align-items: center;
+}
+.ui-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: var(--shape-pill); background: var(--md-sys-color-surface-low);
+  font-size: 10.5px; font-weight: 600; color: var(--md-sys-color-on-surface);
+}
+.ui-pill .ms { font-size: 16px; color: var(--md-sys-color-primary); }
+
+.footer {
+  margin-top: 40px; border-top: 1px solid var(--md-sys-color-outline-variant);
+  padding-top: 18px; color: var(--md-sys-color-on-surface-variant); font-size: 11.5px; line-height: 1.65;
+}
+.footer a { color: var(--md-sys-color-primary); text-decoration: none; font-weight: 600; }
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; }
+  .mockups { justify-content: center; }
+  .principles, .shape-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 660px) {
+  .wrap { padding: 24px 16px 48px; }
+  .mockups { flex-direction: column; align-items: center; gap: 28px; }
+  .phone-col.offset { margin-top: 0; }
+  .tokens { grid-template-columns: 1fr; }
+  .tag { display: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="wishCoinGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE09E"/><stop offset="52%" stop-color="#FFB073"/><stop offset="100%" stop-color="#F5864B"/></linearGradient>
+    <linearGradient id="wishCoinRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF5D6"/><stop offset="100%" stop-color="#D96B33"/></linearGradient>
+    <symbol id="ico-coin" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="url(#wishCoinGrad)" stroke="url(#wishCoinRim)" stroke-width="2"/><circle cx="18" cy="18" r="11.5" fill="none" stroke="#FFF6DF" stroke-opacity="0.72" stroke-width="1.4" stroke-dasharray="3 2.5"/><path d="M18 9.8 L20.1 15.9 L26.2 18 L20.1 20.1 L18 26.2 L15.9 20.1 L9.8 18 L15.9 15.9 Z" fill="#FFFBF0" stroke="#7A3414" stroke-width="1.25" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-brand" viewBox="0 0 32 32"><path d="M16 4.5 L18.9 13.1 L27.5 16 L18.9 18.9 L16 27.5 L13.1 18.9 L4.5 16 L13.1 13.1 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24.5" cy="7.5" r="2.1" fill="#FFD39B"/><circle cx="7.5" cy="24.5" r="1.6" fill="#CDEEDC"/></symbol>
+    <symbol id="ico-headphones" viewBox="0 0 40 40"><path d="M9 22 V19 C9 12.9 13.9 8 20 8 C26.1 8 31 12.9 31 19 V22" fill="none" stroke="#6555D8" stroke-width="2.4" stroke-linecap="round"/><rect x="6.5" y="20.5" width="7" height="11.5" rx="3.5" fill="#B6AAFF" stroke="#4536AE" stroke-width="2"/><rect x="26.5" y="20.5" width="7" height="11.5" rx="3.5" fill="#B6AAFF" stroke="#4536AE" stroke-width="2"/><path d="M16.5 26 C18 24.5 22 24.5 23.5 26" fill="none" stroke="#FF9B62" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ico-plant" viewBox="0 0 40 40"><path d="M20 22 C20 14 25.5 9.5 31 10.5 C31 16.5 26.5 21.5 20 22 Z" fill="#9AE0BD" stroke="#236E4E" stroke-width="2" stroke-linejoin="round"/><path d="M20 22 C20 15.5 15 11.5 10 12.5 C10.2 18 14.5 21.8 20 22 Z" fill="#CDEEDC" stroke="#236E4E" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 22.5 H27.5 L25.6 32 C25.3 33.4 24.1 34.3 22.7 34.3 H17.3 C15.9 34.3 14.7 33.4 14.4 32 L12.5 22.5 Z" fill="#FFBE94" stroke="#8C421C" stroke-width="2" stroke-linejoin="round"/><line x1="11" y1="22.5" x2="29" y2="22.5" stroke="#8C421C" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="ico-bike" viewBox="0 0 40 40"><circle cx="11.5" cy="26.5" r="6" fill="#EEEAFF" stroke="#5344BE" stroke-width="2.1"/><circle cx="28.5" cy="26.5" r="6" fill="#EEEAFF" stroke="#5344BE" stroke-width="2.1"/><path d="M11.5 26.5 L18 16.5 H25 L28.5 26.5 M18 16.5 L21.5 26.5 H11.5" fill="none" stroke="#5344BE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 13.5 H19.5 M24 13.5 H27.5 L26 16.5" fill="none" stroke="#FF9B62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-adventure" viewBox="0 0 40 40"><circle cx="20" cy="21" r="11.5" fill="#CDEEDC" stroke="#236E4E" stroke-width="2"/><path d="M10.5 21 H29.5 M20 9.5 C16.5 14 16.5 28 20 32.5 C23.5 28 23.5 14 20 9.5 Z" fill="none" stroke="#236E4E" stroke-width="1.6"/><path d="M24 9 L33.5 7.5 L28.5 15.5 L27 12.2 Z" fill="#FF9B62" stroke="#8C421C" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-camera" viewBox="0 0 40 40"><rect x="6.5" y="13" width="27" height="19" rx="5.5" fill="#D8D1FF" stroke="#4536AE" stroke-width="2"/><path d="M14 13 L16 9.5 H24 L26 13" fill="#EEEAFF" stroke="#4536AE" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="22.5" r="5.2" fill="#FFBE94" stroke="#4536AE" stroke-width="2"/><circle cx="28.5" cy="17.5" r="1.4" fill="#4536AE"/></symbol>
+    <symbol id="ico-coffee" viewBox="0 0 40 40"><path d="M9.5 16 H25.5 V25 C25.5 29.4 21.9 33 17.5 33 C13.1 33 9.5 29.4 9.5 25 V16 Z" fill="#FFBE94" stroke="#8C421C" stroke-width="2" stroke-linejoin="round"/><path d="M25.5 18.5 H28.5 C30.4 18.5 32 20.1 32 22 C32 23.9 30.4 25.5 28.5 25.5 H25.5" fill="none" stroke="#8C421C" stroke-width="2" stroke-linecap="round"/><path d="M14.5 12 C14.5 10.5 15.8 10.5 15.8 9 M20 12 C20 10.5 21.3 10.5 21.3 9" fill="none" stroke="#6555D8" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ico-avatar" viewBox="0 0 36 36"><circle cx="18" cy="13.5" r="5.2" fill="#FF9B62" stroke="#6E3314" stroke-width="1.8"/><path d="M8.5 28.5 C10 22.8 13.8 20.5 18 20.5 C22.2 20.5 26 22.8 27.5 28.5" fill="#B6AAFF" stroke="#4536AE" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark"><svg width="22" height="22" aria-hidden="true"><use href="#ico-brand"/></svg></span>
+      wishy
+    </div>
+    <div class="top-right">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <span class="ms" id="themeIcon">dark_mode</span>
+        <span id="themeLabel">Dark preview</span>
+      </button>
+      <div class="tag">Design System · v0.3</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="kicker"><span class="ms filled">auto_awesome</span> A little joy, with a plan</div>
+      <h1>Make room for the things you want.</h1>
+      <p class="hero-copy">
+        Wishy turns a wishlist into a gentle, flexible plan. Tap any tab on the left phone's sculpted bottom dock to preview the sink-glide-pop switch and smooth page fade transitions.
+      </p>
+      <div class="hero-note">
+        <span class="coin-badge" aria-hidden="true"><svg width="40" height="40"><use href="#ico-coin"/></svg></span>
+        <span>
+          <b>One custom Wish Coin emblem.</b> No currency lock-in anywhere — amounts stay crisp, numeric, and matched to your personal unit.
+        </span>
+      </div>
+    </div>
+
+    <div class="mockups">
+      <!-- PHONE 1: FULLY INTERACTIVE 4-TAB PROTOTYPE -->
+      <div class="phone-col">
+        <div class="phone">
+          <div class="screen" id="interactivePhone">
+            <div class="camera-pill" aria-hidden="true"></div>
+            <div class="status-bar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0.5" y="6" width="2.2" height="3.5" rx="0.8" fill="currentColor"/><rect x="4" y="4" width="2.2" height="5.5" rx="0.8" fill="currentColor"/><rect x="7.5" y="2" width="2.2" height="7.5" rx="0.8" fill="currentColor"/><rect x="11" y="0.5" width="2.2" height="9" rx="0.8" fill="currentColor"/></svg>
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><rect x="0.7" y="1" width="14.2" height="8" rx="2.4" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.8" width="9.8" height="4.4" rx="1" fill="currentColor"/><rect x="15.8" y="3.3" width="1.5" height="3.4" rx="0.7" fill="currentColor"/></svg>
+              </span>
+            </div>
+
+            <div class="page-viewport">
+              <!-- TAB 0: HOME -->
+              <div class="page-view active" data-page="0">
+                <div class="greet">
+                  <div>
+                    <h2 class="screen-title">Good morning, Maya <span class="ms filled sun-icon">wb_sunny</span></h2>
+                    <div class="sub">Your next little win is getting closer.</div>
+                  </div>
+                  <div class="avatar-btn"><svg width="28" height="28"><use href="#ico-avatar"/></svg></div>
+                </div>
+
+                <div class="budget">
+                  <svg class="budget-bg-motif" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4 L48 32 L76 40 L48 48 L40 76 L32 48 L4 40 L32 32 Z" fill="#FFFFFF"/></svg>
+                  <div class="budget-line"><span>This month's plan</span><span class="ms">more_horiz</span></div>
+                  <div class="budget-num"><svg width="24" height="24" aria-hidden="true"><use href="#ico-coin"/></svg> 50 <small>coins / month</small></div>
+                  <div class="meter"><i></i></div>
+                  <div class="budget-foot"><span>29 planned</span><span>21 left</span></div>
+                </div>
+
+                <div class="section-row"><b>Coming up</b><span class="link-chip">See plan <span class="ms">arrow_forward</span></span></div>
+
+                <div class="goal">
+                  <div class="thumb violet"><svg width="28" height="28" aria-hidden="true"><use href="#ico-headphones"/></svg></div>
+                  <div class="goal-info"><b>Studio headphones</b><small>High priority · 2 mos</small></div>
+                  <div class="goal-cost">25 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></div>
+                </div>
+
+                <div class="goal">
+                  <div class="thumb mint"><svg width="28" height="28" aria-hidden="true"><use href="#ico-plant"/></svg></div>
+                  <div class="goal-info"><b>Plant corner</b><small>Small joy · This month</small></div>
+                  <div class="goal-cost">10 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></div>
+                </div>
+
+                <div class="section-row"><b>Your progress</b><span class="link-chip">View all</span></div>
+                <div class="progress-pill">
+                  <span class="ms filled">celebration</span>
+                  <span>On track for <b>3 wishes</b> this month within your budget.</span>
+                </div>
+              </div>
+
+              <!-- TAB 1: WISHES -->
+              <div class="page-view" data-page="1">
+                <div class="greet">
+                  <div>
+                    <h2 class="screen-title">Your wishes</h2>
+                    <div class="sub">Ranked by priority &amp; attainability.</div>
+                  </div>
+                  <div class="icon-btn-tonal"><span class="ms">swap_vert</span></div>
+                </div>
+                <div class="filter-chips">
+                  <span class="f-chip active">All (5)</span>
+                  <span class="f-chip">Priority</span>
+                  <span class="f-chip">Easy wins</span>
+                  <span class="f-chip">MCP</span>
+                </div>
+                <div class="goal">
+                  <div class="thumb violet"><svg width="28" height="28"><use href="#ico-headphones"/></svg></div>
+                  <div class="goal-info"><b>Studio headphones</b><small>P1 · Added by Antigravity MCP</small></div>
+                  <div class="goal-cost">25 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                </div>
+                <div class="goal">
+                  <div class="thumb mint"><svg width="28" height="28"><use href="#ico-plant"/></svg></div>
+                  <div class="goal-info"><b>Plant corner</b><small>P2 · Quick win this month</small></div>
+                  <div class="goal-cost">10 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                </div>
+                <div class="goal">
+                  <div class="thumb peach"><svg width="28" height="28"><use href="#ico-bike"/></svg></div>
+                  <div class="goal-info"><b>Weekend bike</b><small>P2 · Planned for September</small></div>
+                  <div class="goal-cost">35 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                </div>
+                <div class="goal">
+                  <div class="thumb peach"><svg width="28" height="28"><use href="#ico-coffee"/></svg></div>
+                  <div class="goal-info"><b>Espresso ritual</b><small>P3 · Easy win · 5 coins</small></div>
+                  <div class="goal-cost">5 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                </div>
+              </div>
+
+              <!-- TAB 2: PLAN -->
+              <div class="page-view plan-body" data-page="2">
+                <div class="greet">
+                  <div>
+                    <h2 class="screen-title">Your wish plan</h2>
+                    <div class="sub">Split cleanly across your budget.</div>
+                  </div>
+                  <div class="icon-btn-tonal"><span class="ms">tune</span></div>
+                </div>
+                <div class="calendar-top">
+                  <span class="month">July 2026</span>
+                  <span class="pill">Monthly · 50 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></span>
+                </div>
+                <div class="timeline">
+                  <div class="event highlighted">
+                    <div class="event-date"><span>This month</span><span>15 / 50 planned</span></div>
+                    <div class="event-main">
+                      <div class="event-thumb mint"><svg width="24" height="24"><use href="#ico-plant"/></svg></div>
+                      <div class="goal-info"><b>Plant corner</b><small>Small treat · fits now</small></div>
+                      <div class="event-price">10 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                    </div>
+                  </div>
+                  <div class="event">
+                    <div class="event-date"><span>August</span><span>40 / 50 planned</span></div>
+                    <div class="event-main">
+                      <div class="event-thumb violet"><svg width="24" height="24"><use href="#ico-headphones"/></svg></div>
+                      <div class="goal-info"><b>Studio headphones</b><small>High priority · almost</small></div>
+                      <div class="event-price">25 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                    </div>
+                  </div>
+                  <div class="event">
+                    <div class="event-date"><span>September</span><span>35 / 50 planned</span></div>
+                    <div class="event-main">
+                      <div class="event-thumb peach"><svg width="24" height="24"><use href="#ico-bike"/></svg></div>
+                      <div class="goal-info"><b>Weekend bike</b><small>Medium priority · next up</small></div>
+                      <div class="event-price">35 <svg class="coin-inline-sm"><use href="#ico-coin"/></svg></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: YOU / MCP -->
+              <div class="page-view plan-body" data-page="3">
+                <div class="greet">
+                  <div>
+                    <h2 class="screen-title">You &amp; MCP</h2>
+                    <div class="sub">Budget rhythm &amp; AI agent link.</div>
+                  </div>
+                  <div class="avatar-btn"><svg width="28" height="28"><use href="#ico-avatar"/></svg></div>
+                </div>
+                <div class="section-row"><b>Budget cycle</b><span class="link-chip">Edit</span></div>
+                <div class="setting-card">
+                  <div class="setting-row">
+                    <div><b>50 coins / Monthly</b><small>Switchable: Daily · Weekly · Custom</small></div>
+                    <svg width="22" height="22"><use href="#ico-coin"/></svg>
+                  </div>
+                </div>
+                <div class="section-row"><b>Built-in MCP Server</b><span class="link-chip">Endpoint</span></div>
+                <div class="setting-card">
+                  <div class="setting-row">
+                    <div><b>Antigravity Agent</b><small>Can add wishes &amp; read plan</small></div>
+                    <span class="status-dot-pill">Active</span>
+                  </div>
+                </div>
+                <div class="setting-card">
+                  <div class="setting-row">
+                    <div><b>Codex / Gemini / Claude</b><small>Local MCP bridge ready</small></div>
+                    <span class="status-dot-pill">Ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen-fade" aria-hidden="true"></div>
+
+            <!-- Truly Floating Tactile FAB -->
+            <button class="fab" id="openQuickAdd" type="button" aria-label="Add a new wish" title="Try tapping +">
+              <span class="ms">add</span>
+            </button>
+
+            <!-- Sculpted Floating Pill Dock with Sliding Trail + Raised 3D Switch -->
+            <nav class="floating-nav" aria-label="Interactive phone navigation">
+              <div class="nav-track" id="interactiveTrack" data-controls-pages="true" style="--active-index: 0">
+                <div class="nav-trail" aria-hidden="true"></div>
+                <div class="nav-switch" aria-hidden="true"></div>
+                <button class="nav-item active" type="button" data-idx="0"><span class="ms">home</span>Home</button>
+                <button class="nav-item" type="button" data-idx="1"><span class="ms">favorite</span>Wishes</button>
+                <button class="nav-item" type="button" data-idx="2"><span class="ms">calendar_month</span>Plan</button>
+                <button class="nav-item" type="button" data-idx="3"><span class="ms">person</span>You</button>
+              </div>
+            </nav>
+
+            <!-- Quick-Add Sheet -->
+            <div class="sheet-backdrop" id="quickAddSheet" aria-hidden="true">
+              <div class="quick-sheet">
+                <div class="sheet-head">
+                  <b>New wish</b>
+                  <button class="sheet-close" id="closeQuickAdd" type="button" aria-label="Close"><span class="ms">close</span></button>
+                </div>
+                <div class="sheet-row"><span>Item</span><strong>Mechanical keyboard</strong></div>
+                <div class="sheet-row"><span>Cost</span><strong>40 coins · High priority</strong></div>
+                <div class="sheet-row"><span>Suggested slot</span><strong>September 2026</strong></div>
+                <button class="sheet-cta" id="doneQuickAdd" type="button">Add to wishlist</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">Interactive · Tap Dock Tabs to Switch</div>
+      </div>
+
+      <!-- PHONE 2: PLAN -->
+      <div class="phone-col offset">
+        <div class="phone">
+          <div class="screen">
+            <div class="camera-pill" aria-hidden="true"></div>
+            <div class="status-bar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0.5" y="6" width="2.2" height="3.5" rx="0.8" fill="currentColor"/><rect x="4" y="4" width="2.2" height="5.5" rx="0.8" fill="currentColor"/><rect x="7.5" y="2" width="2.2" height="7.5" rx="0.8" fill="currentColor"/><rect x="11" y="0.5" width="2.2" height="9" rx="0.8" fill="currentColor"/></svg>
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><rect x="0.7" y="1" width="14.2" height="8" rx="2.4" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.8" width="9.8" height="4.4" rx="1" fill="currentColor"/><rect x="15.8" y="3.3" width="1.5" height="3.4" rx="0.7" fill="currentColor"/></svg>
+              </span>
+            </div>
+
+            <div class="screen-body">
+              <div class="greet">
+                <div>
+                  <h2 class="screen-title">Your wish plan</h2>
+                  <div class="sub">A flexible path, made for you.</div>
+                </div>
+                <div class="icon-btn-tonal" aria-label="Filter plan"><span class="ms">tune</span></div>
+              </div>
+
+              <div class="calendar-top">
+                <span class="month" id="selectedMonthLabel">July 2026</span>
+                <span class="pill">Monthly · 50 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></span>
+              </div>
+
+              <div class="month-strip" role="tablist" aria-label="Plan months">
+                <button class="month-arrow" type="button" aria-label="Previous month"><span class="ms">chevron_left</span></button>
+                <button class="month-btn active" type="button" data-month="July 2026" data-slot="jul">JUL</button>
+                <button class="month-btn" type="button" data-month="August 2026" data-slot="aug">AUG</button>
+                <button class="month-btn" type="button" data-month="September 2026" data-slot="sep">SEP</button>
+                <button class="month-btn" type="button" data-month="Flexible goals" data-slot="oct">OCT</button>
+                <button class="month-arrow" type="button" aria-label="Next month"><span class="ms">chevron_right</span></button>
+              </div>
+
+              <div class="timeline">
+                <div class="event highlighted" data-event="jul">
+                  <div class="event-date"><span>This month</span><span>15 / 50 planned</span></div>
+                  <div class="event-main">
+                    <div class="event-thumb mint"><svg width="24" height="24" aria-hidden="true"><use href="#ico-plant"/></svg></div>
+                    <div class="goal-info"><b>Plant corner</b><small>Small treat · fits now</small></div>
+                    <div class="event-price">10 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></div>
+                  </div>
+                </div>
+
+                <div class="event" data-event="aug">
+                  <div class="event-date"><span>August</span><span>40 / 50 planned</span></div>
+                  <div class="event-main">
+                    <div class="event-thumb violet"><svg width="24" height="24" aria-hidden="true"><use href="#ico-headphones"/></svg></div>
+                    <div class="goal-info"><b>Studio headphones</b><small>High priority · almost</small></div>
+                    <div class="event-price">25 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></div>
+                  </div>
+                </div>
+
+                <div class="event" data-event="sep">
+                  <div class="event-date"><span>September</span><span>35 / 50 planned</span></div>
+                  <div class="event-main">
+                    <div class="event-thumb peach"><svg width="24" height="24" aria-hidden="true"><use href="#ico-bike"/></svg></div>
+                    <div class="goal-info"><b>Weekend bike</b><small>Medium priority · next up</small></div>
+                    <div class="event-price">35 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></div>
+                  </div>
+                </div>
+
+                <div class="event" data-event="oct">
+                  <div class="event-date"><span>Flexible</span><span>Multi-period save</span></div>
+                  <div class="event-main">
+                    <div class="event-thumb mint"><svg width="24" height="24" aria-hidden="true"><use href="#ico-adventure"/></svg></div>
+                    <div class="goal-info"><b>Big adventure</b><small>Long-term · 4 periods</small></div>
+                    <div class="event-price">180 <svg class="coin-inline-sm" aria-hidden="true"><use href="#ico-coin"/></svg></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen-fade" aria-hidden="true"></div>
+
+            <nav class="floating-nav" aria-label="Plan navigation">
+              <div class="nav-track" style="--active-index: 2">
+                <div class="nav-trail" aria-hidden="true"></div>
+                <div class="nav-switch" aria-hidden="true"></div>
+                <button class="nav-item" type="button" data-idx="0"><span class="ms">home</span>Home</button>
+                <button class="nav-item" type="button" data-idx="1"><span class="ms">favorite</span>Wishes</button>
+                <button class="nav-item active" type="button" data-idx="2"><span class="ms">calendar_month</span>Plan</button>
+                <button class="nav-item" type="button" data-idx="3"><span class="ms">person</span>You</button>
+              </div>
+            </nav>
+          </div>
+        </div>
+        <div class="phone-label">Plan · Structured 10px Cards + Pill Dock</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design Rules -->
+  <section>
+    <h2 class="section-heading">The design rules</h2>
+    <p class="section-desc">Material Design 3 discipline with tactile physical depth, intentional corner radii, and fluid motion.</p>
+    <div class="principles">
+      <article class="principle">
+        <div class="icon"><span class="ms filled">layers</span></div>
+        <b>Tactile, not muddy</b>
+        <p>The floating dock uses a crisp recessed track with inset idle pads and a high-contrast 3D switch that pops up cleanly — tactile depth with full WCAG contrast.</p>
+      </article>
+      <article class="principle">
+        <div class="icon peach"><span class="ms filled">rounded_corner</span></div>
+        <b>Purposeful corner scale</b>
+        <p>Full pills (999px) belong to floating chrome, switches, and chips. Main-screen cards use crisp, slightly rounded 10px corners with concentric 8px icon tiles.</p>
+      </article>
+      <article class="principle">
+        <div class="icon mint"><span class="ms filled">animation</span></div>
+        <b>Choreographed transitions</b>
+        <p>Switching tabs sinks the old button into the rail, sends a glowing trail across to the target, pops the new switch up, and cross-fades the page with M3 shared-axis motion.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Design System Tokens -->
+  <section class="tokens">
+    <div class="token-card">
+      <div class="small-label">Preserved M3 Color Direction</div>
+      <div class="swatches">
+        <div class="swatch" style="background:#6555D8;color:#FFFFFF">Focus<span>#6555D8</span></div>
+        <div class="swatch" style="background:#FF9B62;color:#4A200A">Joy<span>#FF9B62</span></div>
+        <div class="swatch" style="background:#CDEEDC;color:#134A33">Progress<span>#CDEEDC</span></div>
+        <div class="swatch" style="background:#F8F6F1;color:#26233A">Canvas<span>#F8F6F1</span></div>
+        <div class="swatch" style="background:#26233A;color:#FFFFFF">Ink<span>#26233A</span></div>
+      </div>
+      <p class="token-note">Deep violet anchors the raised dock switch and primary M3 actions; warm peach lights the tactile FAB and switch indicator; mint signals attainable progress.</p>
+    </div>
+
+    <div class="token-card">
+      <div class="small-label">Typography Pairing</div>
+      <div class="type-sample">Bricolage Grotesque</div>
+      <div class="type-sub">Paired with <b>Plus Jakarta Sans</b> · Tabular coin numerals: 50 · 25 · 180</div>
+      <p class="token-note">Expressive display warmth for headers and budget totals, paired with ultra-clean mobile readability in Flutter via <code>google_fonts</code>.</p>
+    </div>
+
+    <!-- 3-Tier Shape System -->
+    <div class="token-card wide">
+      <div class="small-label">Intentional 3-Tier M3 Shape System</div>
+      <p class="token-note" style="margin-top:6px">
+        Every corner radius has one clear job so interactive chrome feels unmistakably tappable while main-screen cards stay structured and calm.
+      </p>
+      <div class="shape-grid">
+        <div class="shape-tier">
+          <div class="shape-sample-row">
+            <div class="shape-box pill"></div>
+            <div><b>Full Pill · 999px</b><small>Floating chrome &amp; chips</small></div>
+          </div>
+          <small>Used exclusively for the detached bottom dock, recessed switch rail, filter chips, month pills, coin badges, and progress tracks.</small>
+        </div>
+        <div class="shape-tier">
+          <div class="shape-sample-row">
+            <div class="shape-box card"></div>
+            <div><b>Structured Card · 10–14px</b><small>Main-screen items &amp; FAB</small></div>
+          </div>
+          <small>Crisp slightly rounded <b>10px</b> edges for wish cards, timeline events, and settings rows; <b>14px</b> for the hero budget card and tactile FAB.</small>
+        </div>
+        <div class="shape-tier">
+          <div class="shape-sample-row">
+            <div class="shape-box tile"></div>
+            <div><b>Nested Tile · 8px</b><small>Concentric inner slots</small></div>
+          </div>
+          <small>Always sits neatly inside 10px cards for custom wish artwork thumbnails and compact tonal icon buttons so inner corners track outer edges.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tactile Dock Close-Up -->
+    <div class="token-card wide">
+      <div class="small-label">Tactile Floating Dock — Sink · Trail-Glide · Pop Switch (Interactive)</div>
+      <p class="token-note" style="margin-top:6px">
+        Click any tab below to watch the active key sink into the groove, send a luminous trail across the recessed track, and pop up out of the depth into the newly selected button.
+      </p>
+      <div class="dock-demo-stage">
+        <nav class="floating-nav demo-large" aria-label="Interactive dock demo">
+          <div class="nav-track" style="--active-index: 0">
+            <div class="nav-trail" aria-hidden="true"></div>
+            <div class="nav-switch" aria-hidden="true"></div>
+            <button class="nav-item active" type="button" data-idx="0"><span class="ms">home</span>Home</button>
+            <button class="nav-item" type="button" data-idx="1"><span class="ms">favorite</span>Wishes</button>
+            <button class="nav-item" type="button" data-idx="2"><span class="ms">calendar_month</span>Plan</button>
+            <button class="nav-item" type="button" data-idx="3"><span class="ms">person</span>You</button>
+          </div>
+        </nav>
+        <div class="dock-demo-hint"><span class="ms">touch_app</span> Tap tabs above or on the left phone to test both the switch trail and page fade transitions.</div>
+      </div>
+    </div>
+
+    <!-- Custom Icon Library -->
+    <div class="token-card wide">
+      <div class="small-label">Cohesive Custom Icon &amp; Illustration Library (Zero Emojis)</div>
+      <div class="icon-showcase">
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-coin"/></svg><span>Wish Coin</span><small>Universal value</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-headphones"/></svg><span>Audio</span><small>Violet duotone</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-plant"/></svg><span>Home &amp; Plant</span><small>Mint + peach</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-bike"/></svg><span>Outdoors</span><small>Violet + peach</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-adventure"/></svg><span>Travel</span><small>Mint + peach</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-camera"/></svg><span>Creative</span><small>Violet + peach</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-coffee"/></svg><span>Small Joys</span><small>Peach + violet</small></div>
+        <div class="icon-tile"><svg width="38" height="38"><use href="#ico-avatar"/></svg><span>Profile</span><small>Custom vector</small></div>
+      </div>
+      <div class="ui-icons-row">
+        <span class="small-label" style="margin-right:4px">Material Symbols Rounded (UI):</span>
+        <span class="ui-pill"><span class="ms filled">home</span>home</span>
+        <span class="ui-pill"><span class="ms filled">favorite</span>favorite</span>
+        <span class="ui-pill"><span class="ms filled">calendar_month</span>calendar_month</span>
+        <span class="ui-pill"><span class="ms filled">person</span>person</span>
+        <span class="ui-pill"><span class="ms">add</span>add (FAB)</span>
+        <span class="ui-pill"><span class="ms">tune</span>tune</span>
+        <span class="ui-pill"><span class="ms filled">celebration</span>celebration</span>
+        <span class="ui-pill"><span class="ms">hub</span>MCP link</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <b>System notes</b> · Flutter Material 3 (<code>useMaterial3: true</code>) with 48dp touch targets, sculpted tactile detached dock, 3-tier corner radius tokens, M3 shared-axis fade page transitions, adaptive light/dark color schemes, and reduced-motion respect.
+  </footer>
+</main>
+
+<script>
+  // Light / Dark M3 theme toggle
+  const toggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeLabel = document.getElementById('themeLabel');
+  toggle.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeIcon.textContent = isDark ? 'dark_mode' : 'light_mode';
+    themeLabel.textContent = isDark ? 'Dark preview' : 'Light preview';
+  });
+
+  // Choreographed Tactile Switch (sink -> glowing trail -> glide -> pop) + 4-Page Shared-Axis Fade
+  const phonePages = Array.from(document.querySelectorAll('#interactivePhone .page-view'));
+  const fabBtn = document.getElementById('openQuickAdd');
+
+  document.querySelectorAll('.nav-track').forEach(track => {
+    const sw = track.querySelector('.nav-switch');
+    const trail = track.querySelector('.nav-trail');
+    const items = Array.from(track.querySelectorAll('.nav-item'));
+    const controlsPages = track.dataset.controlsPages === 'true';
+
+    items.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prevIdx = parseInt(track.style.getPropertyValue('--active-index') || '0', 10);
+        const nextIdx = parseInt(btn.dataset.idx || '0', 10);
+        if (prevIdx === nextIdx) return;
+
+        // 1. Show luminous trail spanning old -> new slot inside recessed track
+        if (trail) {
+          const minI = Math.min(prevIdx, nextIdx);
+          const span = Math.abs(nextIdx - prevIdx) + 1;
+          const pctLeft = (minI * 25) + 1.5;
+          const pctWidth = (span * 25) - 3;
+          trail.style.left = pctLeft + '%';
+          trail.style.width = pctWidth + '%';
+          trail.classList.add('show');
+          clearTimeout(trail._t);
+          trail._t = setTimeout(() => trail.classList.remove('show'), 230);
+        }
+
+        // 2. Dip + stretch switch mid-flight, then spring pop up on arrival
+        if (sw) {
+          sw.classList.add('gliding');
+          clearTimeout(sw._t);
+          sw._t = setTimeout(() => sw.classList.remove('gliding'), 175);
+        }
+
+        track.style.setProperty('--active-index', String(nextIdx));
+        items.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // 3. Directional M3 Shared-Axis Fade-Out / Fade-In page transition
+        if (controlsPages) {
+          const movingRight = nextIdx > prevIdx;
+          phonePages.forEach((pg, i) => {
+            pg.classList.remove('active', 'exit-left', 'exit-right');
+            if (i === prevIdx) {
+              pg.classList.add(movingRight ? 'exit-left' : 'exit-right');
+            } else if (i === nextIdx) {
+              pg.style.transition = 'none';
+              pg.style.transform = movingRight ? 'translateX(18px) scale(0.975)' : 'translateX(-18px) scale(0.975)';
+              pg.style.opacity = '0';
+              void pg.offsetWidth;
+              pg.style.transition = '';
+              pg.style.transform = '';
+              pg.style.opacity = '';
+              pg.classList.add('active');
+            }
+          });
+          // Show tactile FAB on Home & Wishes; tuck away smoothly on Plan & You
+          if (fabBtn) fabBtn.classList.toggle('hidden', nextIdx > 1);
+        }
+      });
+    });
+  });
+
+  // Quick-Add Sheet
+  const sheet = document.getElementById('quickAddSheet');
+  const closeBtn = document.getElementById('closeQuickAdd');
+  const doneBtn = document.getElementById('doneQuickAdd');
+  const closeSheet = () => { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); };
+  fabBtn.addEventListener('click', () => { sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); });
+  closeBtn.addEventListener('click', closeSheet);
+  doneBtn.addEventListener('click', closeSheet);
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+
+  // Interactive Month selector on Plan phone
+  const monthLabel = document.getElementById('selectedMonthLabel');
+  document.querySelectorAll('.month-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      monthLabel.textContent = btn.dataset.month;
+      const slot = btn.dataset.slot;
+      document.querySelectorAll('.event[data-event]').forEach(ev => {
+        ev.classList.toggle('highlighted', ev.dataset.event === slot);
+      });
+    });
+  });
+</script>
+</body>
+</html>
