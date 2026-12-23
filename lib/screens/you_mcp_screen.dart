@@ -352,6 +352,55 @@ class YouMcpScreen extends StatelessWidget {
           ),
         ),
 
+        const SizedBox(height: 16),
+
+        // Replay Onboarding Tutorial button
+        TactileSurface(
+          borderRadius: WishyShapes.card,
+          padding: const EdgeInsets.all(13),
+          onTap: controller.reopenOnboarding,
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: t.mintContainer,
+                  borderRadius: BorderRadius.circular(WishyShapes.tile),
+                ),
+                child: Icon(
+                  Symbols.school_rounded,
+                  size: 20,
+                  color: t.onMintContainer,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.replaySetupTutorial,
+                      style: context.textStyles.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.replaySetupSubtitle,
+                      style: context.textStyles.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                isRtl
+                    ? Symbols.chevron_left_rounded
+                    : Symbols.chevron_right_rounded,
+                color: context.colors.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+
         if (logs.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(s.agentActivityLog, style: context.textStyles.titleMedium),

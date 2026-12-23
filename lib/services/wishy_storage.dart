@@ -9,6 +9,7 @@ class WishyPersistedData {
     required this.budget,
     required this.themeModeName,
     required this.localeCode,
+    required this.onboardingCompleted,
     required this.mcpPort,
     required this.mcpAutoStart,
     this.mcpAuthToken,
@@ -18,6 +19,7 @@ class WishyPersistedData {
   final BudgetConfig budget;
   final String themeModeName;
   final String? localeCode;
+  final bool onboardingCompleted;
   final int mcpPort;
   final bool mcpAutoStart;
   final String? mcpAuthToken;
@@ -28,6 +30,7 @@ class WishyStorage {
   static const _budgetKey = 'wishy_budget_v1';
   static const _themeKey = 'wishy_theme_v1';
   static const _localeKey = 'wishy_locale_v1';
+  static const _onboardingKey = 'wishy_onboarding_done_v1';
   static const _mcpPortKey = 'wishy_mcp_port_v1';
   static const _mcpAutoStartKey = 'wishy_mcp_autostart_v1';
   static const _mcpTokenKey = 'wishy_mcp_token_v1';
@@ -67,6 +70,8 @@ class WishyStorage {
       budget: budget,
       themeModeName: prefs.getString(_themeKey) ?? 'system',
       localeCode: prefs.getString(_localeKey),
+      // Existing users who already had saved data skip onboarding automatically.
+      onboardingCompleted: prefs.getBool(_onboardingKey) ?? true,
       mcpPort: prefs.getInt(_mcpPortKey) ?? 8765,
       mcpAutoStart: prefs.getBool(_mcpAutoStartKey) ?? true,
       mcpAuthToken: prefs.getString(_mcpTokenKey),
@@ -78,6 +83,7 @@ class WishyStorage {
     required BudgetConfig budget,
     required String themeModeName,
     String? localeCode,
+    required bool onboardingCompleted,
     required int mcpPort,
     required bool mcpAutoStart,
     String? mcpAuthToken,
@@ -89,6 +95,7 @@ class WishyStorage {
     );
     await prefs.setString(_budgetKey, jsonEncode(budget.toJson()));
     await prefs.setString(_themeKey, themeModeName);
+    await prefs.setBool(_onboardingKey, onboardingCompleted);
     if (localeCode == null || localeCode.isEmpty) {
       await prefs.remove(_localeKey);
     } else {

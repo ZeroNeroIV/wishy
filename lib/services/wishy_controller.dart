@@ -83,9 +83,10 @@ class WishyController extends ChangeNotifier {
   late final WishyMcpServer _mcpServer;
 
   List<WishItem> _wishes = [];
-  BudgetConfig _budget = const BudgetConfig();
+  BudgetConfig _budget = const BudgetConfig(userName: '');
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
+  bool _onboardingCompleted = false;
   WishSortMode _sortMode = WishSortMode.priority;
   String _searchQuery = '';
   bool _showAcquired = false;
@@ -97,6 +98,7 @@ class WishyController extends ChangeNotifier {
   int _idCounter = 0;
 
   bool get isInitialized => _isInitialized;
+  bool get onboardingCompleted => _onboardingCompleted;
   List<WishItem> get allWishes => List.unmodifiable(_wishes);
   List<WishItem> get activeWishes =>
       _wishes.where((w) => !w.isAcquired).toList(growable: false);
@@ -182,80 +184,73 @@ class WishyController extends ChangeNotifier {
                 persisted.localeCode!.isNotEmpty)
             ? Locale(persisted.localeCode!)
             : null;
+        _onboardingCompleted = persisted.onboardingCompleted;
         _mcpStatus = _mcpStatus.copyWith(
           port: persisted.mcpPort,
           authToken: persisted.mcpAuthToken,
         );
-        if (_enableMcpAutoStart && persisted.mcpAutoStart) {
+        if (_enableMcpAutoStart &&
+            _onboardingCompleted &&
+            persisted.mcpAutoStart) {
           unawaited(startMcpServer(port: persisted.mcpPort));
         }
       } else {
-        _wishes = _defaultSeedWishes();
-        _budget = const BudgetConfig();
-        await _persist();
-        if (_enableMcpAutoStart) {
-          unawaited(startMcpServer(port: _mcpStatus.port));
-        }
+        // Fresh user: start clean and guide them through interactive onboarding.
+        _wishes = [];
+        _budget = const BudgetConfig(userName: '');
+        _onboardingCompleted = false;
       }
     } catch (_) {
-      _wishes = _defaultSeedWishes();
+      _wishes = [];
+      _budget = const BudgetConfig(userName: '');
+      _onboardingCompleted = false;
     }
     _cachedSchedule = null;
     _isInitialized = true;
     notifyListeners();
   }
 
-  /// Seed clean, relatable starter wishes matching the Wishy design preview.
-  List<WishItem> _defaultSeedWishes() {
-    final now = DateTime.now();
-    return [
-      WishItem(
-        id: 'w_headphones',
-        title: 'Studio headphones',
-        description: 'Warm wireless over-ear headphones for focused work and music.',
-        price: 25,
-        priority: WishPriority.high,
-        category: WishCategory.audio,
-        createdAt: now.subtract(const Duration(days: 3)),
-        addedByAgent: 'Antigravity',
-      ),
-      WishItem(
-        id: 'w_plant',
-        title: 'Plant corner',
-        description: 'Monstera & ceramic pot to brighten up the desk corner.',
-        price: 10,
-        priority: WishPriority.medium,
-        category: WishCategory.home,
-        createdAt: now.subtract(const Duration(days: 2)),
-      ),
-      WishItem(
-        id: 'w_coffee',
-        title: 'Espresso ritual',
-        description: 'Artisan roast beans & ceramic cup for morning energy.',
-        price: 5,
-        priority: WishPriority.low,
-        category: WishCategory.smallJoys,
-        createdAt: now.subtract(const Duration(days: 2)),
-      ),
-      WishItem(
-        id: 'w_bike',
-        title: 'Weekend bike',
-        description: 'Lightweight city cruiser for sunny weekend rides.',
-        price: 75,
-        priority: WishPriority.medium,
-        category: WishCategory.outdoors,
-        createdAt: now.subtract(const Duration(days: 1)),
-      ),
-      WishItem(
-        id: 'w_adventure',
-        title: 'Big adventure',
-        description: 'Weekend getaway fund — flexible multi-period wish.',
-        price: 100,
-        priority: WishPriority.low,
-        category: WishCategory.travel,
-        createdAt: now,
-      ),
-    ];
+  /// Finalizes the guided onboarding tutorial with the user's real account,
+  /// budget rhythm, optional starter wishes, and MCP preferences.
+  Future<void> completeOnboarding({
+    required String userName,
+    required BudgetConfig budgetConfig,
+    List<WishItem> initialWishes = const [],
+    bool enableMcp = true,
+    bool requireBearerToken = false,
+  }) async {
+    final cleanName = userName.trim();
+    _budget = budgetConfig.copyWith(
+      userName: cleanName.isNotEmpty ? cleanName : 'Friend',
+    );
+    if (initialWishes.isNotEmpty) {
+      final existingIds = _wishes.map((w) => w.id).toSet();
+      final toAdd = initialWishes.where((w) => !existingIds.contains(w.id));
+      _wishes = [...toAdd, ..._wishes];
+    }
+    if (requireBearerToken && _mcpStatus.authToken == null) {
+      _mcpStatus = _mcpStatus.copyWith(authToken: _generateToken());
+    } else if (!requireBearerToken && _mcpStatus.authToken != null) {
+      _mcpStatus = _mcpStatus.copyWith(clearAuthToken: true);
+    }
+
+    _onboardingCompleted = true;
+    _cachedSchedule = null;
+    notifyListeners();
+
+    if (_enableMcpAutoStart && enableMcp) {
+      await startMcpServer(port: _mcpStatus.port);
+    } else if (!enableMcp && _mcpStatus.isRunning) {
+      await stopMcpServer();
+    } else {
+      await _persist();
+    }
+  }
+
+  /// Lets users revisit the guided setup tutorial anytime from the You tab.
+  void reopenOnboarding() {
+    _onboardingCompleted = false;
+    notifyListeners();
   }
 
   WishItem addWish({
@@ -478,6 +473,7 @@ class WishyController extends ChangeNotifier {
         budget: _budget,
         themeModeName: _themeMode.name,
         localeCode: _locale?.languageCode,
+        onboardingCompleted: _onboardingCompleted,
         mcpPort: _mcpStatus.port,
         mcpAutoStart: _mcpStatus.isRunning,
         mcpAuthToken: _mcpStatus.authToken,

@@ -333,6 +333,89 @@ class WishyStrings {
   String get displayNameLabel => isArabic ? 'اسمك المعروض' : 'Your display name';
   String get displayNameHint => isArabic ? 'مايا' : 'Maya';
   String get updatePlan => isArabic ? 'تحديث الخطة' : 'Update plan';
+
+  // Guided Onboarding Flow
+  String stepProgressLabel(int current, int total) =>
+      isArabic ? 'الخطوة $current من $total' : 'Step $current of $total';
+  String get nextStep => isArabic ? 'التالي' : 'Continue';
+  String get backStep => isArabic ? 'رجوع' : 'Back';
+  String get skipStep => isArabic ? 'تخطي' : 'Skip';
+  String get startPlanning =>
+      isArabic ? 'ابدأ التخطيط مع ويشي' : 'Start planning with Wishy';
+
+  // Step 1: Welcome & Profile
+  String get onboardWelcomeKicker =>
+      isArabic ? 'أمنياتك، بخطة هادئة' : 'A little joy, with a plan';
+  String get onboardWelcomeTitle =>
+      isArabic ? 'لنبنِ مساحة أمنياتك' : 'Build your Wishy space';
+  String get onboardWelcomeBody => isArabic
+      ? 'ويشي يحوّل ما تتمناه إلى خطة مرنة ومريحة بدون قيود عملات — نستخدم عملة ويشي الموحدة لتخطط بوحدتك الخاصة.'
+      : 'Wishy turns someday wishes into a calm, flexible timeline using one universal Wish Coin — no currency lock-in.';
+  String get onboardNamePrompt =>
+      isArabic ? 'ما الاسم الذي تحب أن نناديك به؟' : 'What should we call you?';
+  String get onboardNameHint => isArabic ? 'مثال: أمين' : 'e.g. Alex';
+  String get onboardNameRequired =>
+      isArabic ? 'أدخل اسمك للمتابعة' : 'Enter your name to continue';
+  String get onboardCoinTip => isArabic
+      ? 'عملة ويشي رمز موحّد لقيمتك الشخصية — سواء كانت ديناراً أو دولاراً أو نقاطاً.'
+      : 'The Wish Coin represents your own personal unit — dinars, dollars, or points.';
+
+  // Step 2: Budget Rhythm
+  String get onboardBudgetTitle =>
+      isArabic ? 'حدّد إيقاع ميزانيتك' : 'Set your budget rhythm';
+  String get onboardBudgetBody => isArabic
+      ? 'أدخل المبلغ الذي يمكنك تخصيصه في كل فترة. سيجمع ويشي الأمنيات الصغيرة معاً ويؤجل الكبيرة تلقائياً عبر الفترات.'
+      : 'Choose how much you can set aside each period. Wishy packs smaller wishes together and carries savings forward for bigger goals.';
+  String get onboardQuickAmounts =>
+      isArabic ? 'قيم سريعة' : 'Quick amounts';
+  String onboardBudgetExample(String amount, String unit, String cadence) =>
+      isArabic
+          ? 'مثال: بميزانية $amount $unit ($cadence)، تتجمع أمنيات صغيرة في نفس الفترة بينما تتوزع الأمنيات الأكبر بسلاسة.'
+          : 'Example: with $amount $unit ($cadence), smaller wishes group in one period while bigger ones accumulate smoothly.';
+
+  // Step 3: First Wish
+  String get onboardFirstWishTitle =>
+      isArabic ? 'أضف أول أمنية لك' : 'Add your first wish';
+  String get onboardFirstWishBody => isArabic
+      ? 'جرّب إضافة شيء واحد تتطلع إليه الآن لترى كيف يضعه ويشي على جدولك فوراً — أو تخطّ هذه الخطوة وأضفه لاحقاً.'
+      : 'Add one thing you are looking forward to and see how Wishy schedules it right away — or skip and add wishes anytime.';
+  String get onboardAddWishBtn =>
+      isArabic ? 'إضافة إلى قائمتي' : 'Add to my starter list';
+  String get onboardStarterListTitle =>
+      isArabic ? 'أمنياتك الجاهزة' : 'Your starter wishes';
+  String onboardInstantFit(String formattedPrice, String unit) => isArabic
+      ? 'مناسب فوراً! تكلفة $formattedPrice $unit تدخل ضمن فترتك الأولى.'
+      : 'Fits right now! $formattedPrice $unit lands in your very first period.';
+  String onboardMultiPeriodFit(int periods, String cadenceUnit) => isArabic
+      ? 'يحتاج ادخاراً عبر $periods فترات ($cadenceUnit) ضمن ميزانيتك.'
+      : 'Saves smoothly across $periods ${cadenceUnit}s within your budget.';
+
+  // Step 4: Built-in MCP & Ready
+  String get onboardMcpTitle =>
+      isArabic ? 'وكلاء الذكاء الاصطناعي عبر MCP' : 'Connect AI agents via MCP';
+  String get onboardMcpBody => isArabic
+      ? 'يحتوي ويشي على خادم MCP مدمج يتيح لوكلاء مثل Antigravity و Codex و Gemini و Claude إضافة الأمنيات بأسعارها وأولوياتها مباشرة إلى تطبيقك.'
+      : 'Wishy includes a built-in local MCP server so agents like Antigravity, Codex, Gemini, and Claude can add wishes with prices and priorities straight to your app.';
+  String get onboardEnableMcp =>
+      isArabic ? 'تشغيل خادم MCP المدمج' : 'Enable built-in MCP server';
+  String get onboardEnableMcpSub => isArabic
+      ? 'يمكنك تعديله أو إيقافه لاحقاً من تبويب حسابي'
+      : 'You can toggle or copy the JSON config anytime in You';
+  String get onboardReadySummary =>
+      isArabic ? 'ملخص حسابك الجاهز' : 'Your account summary';
+  String onboardWishesReadyCount(int count) {
+    if (isArabic) {
+      if (count == 0) return 'قائمة نظيفة جاهزة لأول أمنية';
+      return count == 1 ? 'أمنية واحدة جاهزة في الخطة' : '$count أمنيات جاهزة في الخطة';
+    }
+    if (count == 0) return 'Clean slate ready for your first wish';
+    return '$count ${count == 1 ? 'wish' : 'wishes'} ready in your plan';
+  }
+  String get replaySetupTutorial =>
+      isArabic ? 'إعادة جولة الإعداد الترحيبية' : 'Replay setup tutorial';
+  String get replaySetupSubtitle => isArabic
+      ? 'راجع خطوات الميزانية وربط MCP بدون حذف أمنياتك'
+      : 'Walk through the setup guide without erasing your wishes';
 }
 
 class _WishyStringsDelegate extends LocalizationsDelegate<WishyStrings> {

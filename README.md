@@ -22,6 +22,8 @@ Most wishlist apps are either shopping-cart checklists or rigid finance spreadsh
 
 ## Core Features
 
+- **Guided 4-Step Account Onboarding (No Dummy Data):** Fresh installs walk you through setting your display name, budget rhythm, optional first wish (with live schedule preview), and built-in MCP preferences — replayable anytime from **You**.
+- **Bilingual English & Arabic (`ar`) with Native RTL:** Instant language switching (`Auto`, `English`, `العربية`), Google Fonts **Cairo** for Arabic typography, RTL-mirrored floating dock & shared-axis transitions, and localized Arabic calendar timelines.
 - **Universal Wish Coin (Currency-Free):** Enter prices and budgets in whatever personal unit you prefer (`coins`, `points`, or a custom label) paired with a custom animated **Wish Coin** vector emblem.
 - **Smart Configurable Budget Planner & Calendar:**
   - Set any budget amount and cadence: **Daily**, **Weekly**, **Monthly**, **Yearly**, or **Custom (every N days)**.
@@ -114,6 +116,7 @@ flutter build apk --release \
 lib/
   main.dart                         # App bootstrap & adaptive Light/Dark Material 3 root
   theme/wishy_theme.dart            # M3 ColorScheme, Bricolage Grotesque + Plus Jakarta Sans, 3-tier shapes & depth tokens
+  l10n/wishy_strings.dart           # Bilingual English & Arabic (ar) string catalog
   models/                           # WishItem, BudgetConfig, PlanSchedule, McpEvent
   services/
     wish_planner_service.dart       # Explainable budget-splitting & multi-period calendar engine
@@ -121,7 +124,7 @@ lib/
     wishy_controller.dart           # Reactive ChangeNotifier store
     wishy_storage.dart              # Local SharedPreferences JSON persistence
   widgets/                          # Custom Wishy Duotone SVGs, TactileSurface, SculptedFloatingDock, TactileFab, M3 sheets
-  screens/                          # WishyShell, HomeScreen, WishesScreen, PlanScreen, YouMcpScreen
+  screens/                          # OnboardingScreen, WishyShell, HomeScreen, WishesScreen, PlanScreen, YouMcpScreen
 test/                               # Planner math, live HTTP MCP server, and Light/Dark UI widget tests
 .github/workflows/android-apk.yml   # Automated test + smallest arm64-v8a APK CI & release pipeline
 ```
