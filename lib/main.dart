@@ -1,6 +1,10 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/wishy_strings.dart';
 import 'screens/wishy_shell.dart';
 import 'services/wishy_controller.dart';
 import 'theme/wishy_theme.dart';
@@ -28,11 +32,23 @@ class WishyApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
+        final effectiveLocale =
+            controller.locale ?? PlatformDispatcher.instance.locale;
+        final isArabic = effectiveLocale.languageCode == 'ar';
+
         return MaterialApp(
-          title: 'Wishy',
+          onGenerateTitle: (ctx) => ctx.l10n.appTitle,
           debugShowCheckedModeBanner: false,
-          theme: WishyTheme.light(),
-          darkTheme: WishyTheme.dark(),
+          locale: controller.locale,
+          supportedLocales: WishyStrings.supportedLocales,
+          localizationsDelegates: const [
+            WishyStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: WishyTheme.light(isArabic: isArabic),
+          darkTheme: WishyTheme.dark(isArabic: isArabic),
           themeMode: controller.themeMode,
           home: WishyShell(controller: controller),
         );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../services/wish_planner_service.dart';
 import '../services/wishy_controller.dart';
 import '../theme/wishy_theme.dart';
@@ -14,10 +15,11 @@ class YouMcpScreen extends StatelessWidget {
   final WishyController controller;
 
   void _copy(BuildContext context, String text, String label) {
+    final s = context.l10n;
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Copied $label to clipboard'),
+        content: Text(s.copiedSnack(label)),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -26,9 +28,13 @@ class YouMcpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final budget = controller.budget;
     final mcp = controller.mcpStatus;
     final logs = controller.mcpLogs;
+    final selectedLang = controller.locale?.languageCode ?? 'auto';
+    final displayUnit = s.displayUnitLabel(budget.unitLabel);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
@@ -40,10 +46,11 @@ class YouMcpScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('You & MCP', style: context.textStyles.headlineSmall),
+                  Text(s.youAndMcpTitle,
+                      style: context.textStyles.headlineSmall),
                   const SizedBox(height: 2),
                   Text(
-                    'Budget rhythm, appearance & built-in AI agent server.',
+                    s.youAndMcpSubtitle,
                     style: context.textStyles.bodySmall,
                   ),
                 ],
@@ -56,7 +63,7 @@ class YouMcpScreen extends StatelessWidget {
         const SizedBox(height: 18),
 
         // Budget Rhythm Card
-        Text('Budget rhythm', style: context.textStyles.titleMedium),
+        Text(s.budgetRhythm, style: context.textStyles.titleMedium),
         const SizedBox(height: 8),
         TactileSurface(
           borderRadius: WishyShapes.card,
@@ -79,19 +86,21 @@ class YouMcpScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${formatCoins(budget.amountPerPeriod)} ${budget.unitLabel} / ${budget.cadenceSubtitle}',
+                      '${formatCoins(budget.amountPerPeriod)} $displayUnit / ${s.cadenceSubtitle(budget)}',
                       style: context.textStyles.titleSmall,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Strategy: ${budget.strategy.label} · Tap to customize',
+                      s.strategyTapToCustomize(s.strategyLabel(budget.strategy)),
                       style: context.textStyles.bodySmall,
                     ),
                   ],
                 ),
               ),
               Icon(
-                Symbols.chevron_right_rounded,
+                isRtl
+                    ? Symbols.chevron_left_rounded
+                    : Symbols.chevron_right_rounded,
                 color: context.colors.onSurfaceVariant,
               ),
             ],
@@ -100,8 +109,44 @@ class YouMcpScreen extends StatelessWidget {
 
         const SizedBox(height: 18),
 
+        // Language selector (Auto / English / العربية)
+        Text(s.language, style: context.textStyles.titleMedium),
+        const SizedBox(height: 8),
+        TactileSurface(
+          borderRadius: WishyShapes.card,
+          padding: const EdgeInsets.all(10),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: 'auto',
+                  icon: const Icon(Symbols.translate_rounded, size: 17),
+                  label: Text(s.langAuto),
+                ),
+                const ButtonSegment(
+                  value: 'en',
+                  label: Text('English'),
+                ),
+                const ButtonSegment(
+                  value: 'ar',
+                  label: Text('العربية'),
+                ),
+              ],
+              selected: {selectedLang},
+              onSelectionChanged: (set) {
+                final code = set.first;
+                controller.setLocale(code == 'auto' ? null : Locale(code));
+              },
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 18),
+
         // Appearance (M3 Light / Dark / System)
-        Text('Appearance', style: context.textStyles.titleMedium),
+        Text(s.appearance, style: context.textStyles.titleMedium),
         const SizedBox(height: 8),
         TactileSurface(
           borderRadius: WishyShapes.card,
@@ -110,21 +155,21 @@ class YouMcpScreen extends StatelessWidget {
             width: double.infinity,
             child: SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
-                  icon: Icon(Symbols.brightness_auto_rounded, size: 18),
-                  label: Text('Auto'),
+                  icon: const Icon(Symbols.brightness_auto_rounded, size: 18),
+                  label: Text(s.themeAuto),
                 ),
                 ButtonSegment(
                   value: ThemeMode.light,
-                  icon: Icon(Symbols.light_mode_rounded, size: 18),
-                  label: Text('Light'),
+                  icon: const Icon(Symbols.light_mode_rounded, size: 18),
+                  label: Text(s.themeLight),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
-                  icon: Icon(Symbols.dark_mode_rounded, size: 18),
-                  label: Text('Dark'),
+                  icon: const Icon(Symbols.dark_mode_rounded, size: 18),
+                  label: Text(s.themeDark),
                 ),
               ],
               selected: {controller.themeMode},
@@ -139,7 +184,7 @@ class YouMcpScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Built-in MCP Server', style: context.textStyles.titleMedium),
+            Text(s.builtInMcpServer, style: context.textStyles.titleMedium),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -161,7 +206,7 @@ class YouMcpScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    mcp.isRunning ? 'Live' : 'Stopped',
+                    mcp.isRunning ? s.statusLive : s.statusStopped,
                     style: context.textStyles.labelSmall?.copyWith(
                       color: mcp.isRunning
                           ? t.onMintContainer
@@ -202,16 +247,22 @@ class YouMcpScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Connect Antigravity, Codex, Gemini, Claude',
+                          s.connectAgentsTitle,
                           style: context.textStyles.titleSmall,
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          mcp.isRunning
-                              ? mcp.mcpEndpointUrl
-                              : 'Enable to accept MCP JSON-RPC 2.0 tool calls',
-                          style: context.textStyles.bodySmall,
-                        ),
+                        mcp.isRunning
+                            ? Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  mcp.mcpEndpointUrl,
+                                  style: context.textStyles.bodySmall,
+                                ),
+                              )
+                            : Text(
+                                s.enableMcpHint,
+                                style: context.textStyles.bodySmall,
+                              ),
                       ],
                     ),
                   ),
@@ -244,10 +295,10 @@ class YouMcpScreen extends StatelessWidget {
                       onPressed: () => _copy(
                         context,
                         mcp.mcpEndpointUrl,
-                        'MCP endpoint URL',
+                        s.mcpEndpointLabel,
                       ),
                       icon: const Icon(Symbols.link_rounded, size: 17),
-                      label: const Text('Copy URL'),
+                      label: Text(s.copyUrl),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -256,10 +307,10 @@ class YouMcpScreen extends StatelessWidget {
                       onPressed: () => _copy(
                         context,
                         controller.buildMcpClientConfigJson(),
-                        'MCP JSON config',
+                        s.mcpJsonLabel,
                       ),
                       icon: const Icon(Symbols.content_copy_rounded, size: 17),
-                      label: const Text('Copy JSON'),
+                      label: Text(s.copyJson),
                     ),
                   ),
                 ],
@@ -273,13 +324,13 @@ class YouMcpScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Require Bearer token',
+                          s.requireBearerToken,
                           style: context.textStyles.labelLarge,
                         ),
                         Text(
                           mcp.authToken != null
-                              ? 'Token: ${mcp.authToken}'
-                              : 'Recommended on shared Wi-Fi networks',
+                              ? s.tokenValue(mcp.authToken!)
+                              : s.sharedWifiHint,
                           style: context.textStyles.bodySmall,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -294,7 +345,7 @@ class YouMcpScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Exposed tools: add_wish · list_wishes · update_wish · delete_wish · get_budget_plan · update_budget',
+                s.exposedToolsNote,
                 style: context.textStyles.labelSmall,
               ),
             ],
@@ -303,7 +354,7 @@ class YouMcpScreen extends StatelessWidget {
 
         if (logs.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Agent activity log', style: context.textStyles.titleMedium),
+          Text(s.agentActivityLog, style: context.textStyles.titleMedium),
           const SizedBox(height: 8),
           TactileSurface(
             borderRadius: WishyShapes.card,

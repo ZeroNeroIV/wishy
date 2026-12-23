@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../models/wish_item.dart';
 import '../services/wish_planner_service.dart';
 import '../services/wishy_controller.dart';
@@ -98,8 +99,9 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final unit = widget.controller.budget.unitLabel;
+    final unit = s.displayUnitLabel(widget.controller.budget.unitLabel);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + bottomInset),
@@ -130,13 +132,13 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                 Row(
                   children: [
                     Text(
-                      _isEditing ? 'Edit wish' : 'New wish',
+                      _isEditing ? s.editWish : s.newWish,
                       style: context.textStyles.headlineSmall,
                     ),
                     const Spacer(),
                     if (_isEditing)
                       IconButton(
-                        tooltip: 'Delete wish',
+                        tooltip: s.deleteWishTooltip,
                         onPressed: () {
                           widget.controller.deleteWish(widget.existing!.id);
                           Navigator.of(context).pop();
@@ -147,7 +149,7 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                         ),
                       ),
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: s.closeTooltip,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Symbols.close_rounded),
                     ),
@@ -157,21 +159,22 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                 TextFormField(
                   controller: _titleCtrl,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'What do you wish for?',
-                    hintText: 'e.g. Mechanical keyboard',
+                  decoration: InputDecoration(
+                    labelText: s.wishTitleLabel,
+                    hintText: s.wishTitleHint,
                   ),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Enter a title' : null,
+                      (v == null || v.trim().isEmpty) ? s.enterTitleError : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _priceCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Cost ($unit)',
-                    hintText: 'e.g. 25',
+                    labelText: s.costLabel(unit),
+                    hintText: s.costHint,
                     suffixIcon: const Padding(
                       padding: EdgeInsets.all(12),
                       child: WishCoinIcon(size: 20),
@@ -180,7 +183,7 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                   validator: (v) {
                     final parsed = double.tryParse((v ?? '').trim());
                     if (parsed == null || parsed < 0) {
-                      return 'Enter a valid number';
+                      return s.enterValidNumber;
                     }
                     return null;
                   },
@@ -189,13 +192,13 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                 TextFormField(
                   controller: _descCtrl,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes or details (optional)',
-                    hintText: 'Why it matters, color, model, or link...',
+                  decoration: InputDecoration(
+                    labelText: s.notesLabel,
+                    hintText: s.notesHint,
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Priority', style: context.textStyles.titleSmall),
+                Text(s.priorityHeader, style: context.textStyles.titleSmall),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
@@ -205,7 +208,7 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                         .map(
                           (p) => ButtonSegment<WishPriority>(
                             value: p,
-                            label: Text(p.label),
+                            label: Text(s.priorityLabel(p)),
                           ),
                         )
                         .toList(),
@@ -215,7 +218,7 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Custom icon', style: context.textStyles.titleSmall),
+                Text(s.customIconHeader, style: context.textStyles.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -250,7 +253,7 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                             ),
                             const SizedBox(width: 7),
                             Text(
-                              cat.label,
+                              s.categoryLabel(cat),
                               style: context.textStyles.labelMedium?.copyWith(
                                 color: selected
                                     ? t.onVioletContainer
@@ -271,7 +274,7 @@ class _WishEditorSheetState extends State<_WishEditorSheet> {
                     icon: Icon(
                       _isEditing ? Symbols.check_rounded : Symbols.add_rounded,
                     ),
-                    label: Text(_isEditing ? 'Save changes' : 'Add to wishlist'),
+                    label: Text(_isEditing ? s.saveChanges : s.addToWishlist),
                   ),
                 ),
               ],

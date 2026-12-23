@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../models/wish_item.dart';
 import '../services/wish_planner_service.dart';
 import '../services/wishy_controller.dart';
@@ -16,8 +17,9 @@ class WishesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
     final wishes = controller.filteredAndSortedWishes;
-    final schedule = controller.schedule;
+    final schedule = controller.scheduleForLocale(isArabic: s.isArabic);
     final acquiredCount = controller.acquiredWishes.length;
 
     return ListView(
@@ -30,10 +32,11 @@ class WishesScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Your wishes', style: context.textStyles.headlineSmall),
+                  Text(s.yourWishesTitle,
+                      style: context.textStyles.headlineSmall),
                   const SizedBox(height: 2),
                   Text(
-                    '${controller.activeWishes.length} active · Rank by priority, ease, or cost',
+                    s.wishesSubtitle(controller.activeWishes.length),
                     style: context.textStyles.bodySmall,
                   ),
                 ],
@@ -72,7 +75,7 @@ class WishesScreen extends StatelessWidget {
           child: TextField(
             onChanged: controller.setSearchQuery,
             decoration: InputDecoration(
-              hintText: 'Search wishes or categories...',
+              hintText: s.searchHint,
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
@@ -99,7 +102,7 @@ class WishesScreen extends StatelessWidget {
             children: WishSortMode.values.map((mode) {
               final selected = controller.sortMode == mode;
               return Padding(
-                padding: const EdgeInsets.only(right: 8, bottom: 4),
+                padding: const EdgeInsetsDirectional.only(end: 8, bottom: 4),
                 child: TactileSurface(
                   borderRadius: WishyShapes.pill,
                   backgroundColor: selected ? null : t.cardBg,
@@ -131,7 +134,7 @@ class WishesScreen extends StatelessWidget {
                         const SizedBox(width: 5),
                       ],
                       Text(
-                        mode.label,
+                        s.sortModeLabel(mode),
                         style: context.textStyles.labelMedium?.copyWith(
                           color: selected
                               ? Colors.white
@@ -161,12 +164,12 @@ class WishesScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'No matching wishes yet',
+                  s.noMatchingWishes,
                   style: context.textStyles.titleMedium,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap + to add your own wish, or connect an AI agent via the built-in MCP server.',
+                  s.noMatchingWishesHint,
                   style: context.textStyles.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -181,8 +184,8 @@ class WishesScreen extends StatelessWidget {
               child: _WishListCard(
                 wish: wish,
                 slotLabel: wish.isAcquired
-                    ? 'Acquired'
-                    : (slot?.reason ?? '${wish.priority.label} priority'),
+                    ? s.acquiredLabel
+                    : (slot?.reason ?? s.priorityBadgeText(wish.priority)),
                 onTap: () => showWishEditorSheet(
                   context,
                   controller: controller,
@@ -193,7 +196,7 @@ class WishesScreen extends StatelessWidget {
                   if (!wish.isAcquired) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Wish fulfilled: "${wish.title}"!'),
+                        content: Text(s.wishFulfilledSnack(wish.title)),
                         duration: const Duration(seconds: 2),
                       ),
                     );
@@ -211,7 +214,7 @@ class WishesScreen extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => controller.setShowAcquired(true),
                 icon: const Icon(Symbols.check_circle_rounded, size: 18),
-                label: Text('Show $acquiredCount completed ${acquiredCount == 1 ? 'wish' : 'wishes'}'),
+                label: Text(s.showCompletedWishes(acquiredCount)),
               ),
             ),
           ),
@@ -238,6 +241,7 @@ class _WishListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
     final priorityBg = switch (wish.priority) {
       WishPriority.high => t.violetContainer,
       WishPriority.medium => t.peachContainer,
@@ -278,7 +282,9 @@ class _WishListCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        wish.description.isNotEmpty ? wish.description : slotLabel,
+                        wish.description.isNotEmpty
+                            ? wish.description
+                            : slotLabel,
                         style: context.textStyles.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -293,7 +299,6 @@ class _WishListCard extends StatelessWidget {
             const SizedBox(height: 9),
             Row(
               children: [
-                // Quick-cycle priority pill
                 GestureDetector(
                   onTap: onCyclePriority,
                   child: Container(
@@ -314,7 +319,7 @@ class _WishListCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${wish.priority.label} priority',
+                          s.priorityBadgeText(wish.priority),
                           style: context.textStyles.labelSmall?.copyWith(
                             color: priorityFg,
                           ),
@@ -371,7 +376,7 @@ class _WishListCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          wish.isAcquired ? 'Restore' : 'Got it',
+                          wish.isAcquired ? s.restore : s.gotIt,
                           style: context.textStyles.labelMedium?.copyWith(
                             color: context.colors.tertiary,
                           ),

@@ -85,6 +85,7 @@ class WishyController extends ChangeNotifier {
   List<WishItem> _wishes = [];
   BudgetConfig _budget = const BudgetConfig();
   ThemeMode _themeMode = ThemeMode.system;
+  Locale? _locale;
   WishSortMode _sortMode = WishSortMode.priority;
   String _searchQuery = '';
   bool _showAcquired = false;
@@ -92,6 +93,7 @@ class WishyController extends ChangeNotifier {
   final List<McpLogEntry> _mcpLogs = [];
   bool _isInitialized = false;
   PlanSchedule? _cachedSchedule;
+  bool? _cachedScheduleArabic;
   int _idCounter = 0;
 
   bool get isInitialized => _isInitialized;
@@ -102,16 +104,26 @@ class WishyController extends ChangeNotifier {
       _wishes.where((w) => w.isAcquired).toList(growable: false);
   BudgetConfig get budget => _budget;
   ThemeMode get themeMode => _themeMode;
+  Locale? get locale => _locale;
   WishSortMode get sortMode => _sortMode;
   String get searchQuery => _searchQuery;
   bool get showAcquired => _showAcquired;
   McpServerStatus get mcpStatus => _mcpStatus;
   List<McpLogEntry> get mcpLogs => List.unmodifiable(_mcpLogs);
 
-  PlanSchedule get schedule {
-    return _cachedSchedule ??= _planner.buildSchedule(
+  PlanSchedule get schedule => scheduleForLocale(
+        isArabic: _locale?.languageCode == 'ar',
+      );
+
+  PlanSchedule scheduleForLocale({required bool isArabic}) {
+    if (_cachedSchedule != null && _cachedScheduleArabic == isArabic) {
+      return _cachedSchedule!;
+    }
+    _cachedScheduleArabic = isArabic;
+    return _cachedSchedule = _planner.buildSchedule(
       wishes: _wishes,
       config: _budget,
+      isArabic: isArabic,
     );
   }
 
@@ -166,6 +178,10 @@ class WishyController extends ChangeNotifier {
         _wishes = persisted.wishes;
         _budget = persisted.budget;
         _themeMode = _parseThemeMode(persisted.themeModeName);
+        _locale = (persisted.localeCode != null &&
+                persisted.localeCode!.isNotEmpty)
+            ? Locale(persisted.localeCode!)
+            : null;
         _mcpStatus = _mcpStatus.copyWith(
           port: persisted.mcpPort,
           authToken: persisted.mcpAuthToken,
@@ -373,6 +389,14 @@ class WishyController extends ChangeNotifier {
     unawaited(_persist());
   }
 
+  void setLocale(Locale? locale) {
+    if (_locale?.languageCode == locale?.languageCode) return;
+    _locale = locale;
+    _cachedSchedule = null;
+    notifyListeners();
+    unawaited(_persist());
+  }
+
   Future<void> startMcpServer({int? port}) async {
     final targetPort = port ?? _mcpStatus.port;
     try {
@@ -453,6 +477,7 @@ class WishyController extends ChangeNotifier {
         wishes: _wishes,
         budget: _budget,
         themeModeName: _themeMode.name,
+        localeCode: _locale?.languageCode,
         mcpPort: _mcpStatus.port,
         mcpAutoStart: _mcpStatus.isRunning,
         mcpAuthToken: _mcpStatus.authToken,

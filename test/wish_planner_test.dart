@@ -113,5 +113,23 @@ void main() {
       expect(schedule.allScheduled.length, 1);
       expect(schedule.allScheduled.single.wish.id, 'next');
     });
+
+    test('produces Arabic period titles and plain-language reasons when isArabic is true', () {
+      final schedule = planner.buildSchedule(
+        wishes: [
+          makeWish(id: 'big', title: 'رحلة', price: 100, priority: WishPriority.high),
+        ],
+        config: const BudgetConfig(
+          amountPerPeriod: 50,
+          cadence: BudgetCadence.monthly,
+        ),
+        anchorDate: anchor,
+        isArabic: true,
+      );
+
+      expect(schedule.periods.first.shortLabel, 'يول');
+      expect(schedule.periods.first.title, contains('هذا الشهر'));
+      expect(schedule.periods[1].wishes.single.reason, contains('شهرين'));
+    });
   });
 }

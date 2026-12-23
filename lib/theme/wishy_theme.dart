@@ -201,10 +201,16 @@ extension WishyThemeContext on BuildContext {
 }
 
 abstract final class WishyTheme {
-  static ThemeData light() => _build(Brightness.light, WishyTokens.light);
-  static ThemeData dark() => _build(Brightness.dark, WishyTokens.dark);
+  static ThemeData light({bool isArabic = false}) =>
+      _build(Brightness.light, WishyTokens.light, isArabic: isArabic);
+  static ThemeData dark({bool isArabic = false}) =>
+      _build(Brightness.dark, WishyTokens.dark, isArabic: isArabic);
 
-  static ThemeData _build(Brightness brightness, WishyTokens tokens) {
+  static ThemeData _build(
+    Brightness brightness,
+    WishyTokens tokens, {
+    required bool isArabic,
+  }) {
     final isDark = brightness == Brightness.dark;
     final colorScheme = ColorScheme(
       brightness: brightness,
@@ -233,70 +239,111 @@ abstract final class WishyTheme {
       surfaceContainerHigh: isDark ? const Color(0xFF2F2B44) : const Color(0xFFE5DFF3),
     );
 
-    final baseText = GoogleFonts.plusJakartaSansTextTheme(
-      ThemeData(brightness: brightness).textTheme,
-    ).apply(
+    final baseText = (isArabic
+            ? GoogleFonts.cairoTextTheme(
+                ThemeData(brightness: brightness).textTheme,
+              )
+            : GoogleFonts.plusJakartaSansTextTheme(
+                ThemeData(brightness: brightness).textTheme,
+              ))
+        .apply(
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     );
 
+    TextStyle displayFont({
+      required double fontSize,
+      required FontWeight fontWeight,
+      required double letterSpacing,
+    }) {
+      if (isArabic) {
+        return GoogleFonts.cairo(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: colorScheme.onSurface,
+        );
+      }
+      return GoogleFonts.bricolageGrotesque(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        letterSpacing: letterSpacing,
+        color: colorScheme.onSurface,
+      );
+    }
+
+    TextStyle bodyFont({
+      required double fontSize,
+      required FontWeight fontWeight,
+      double? letterSpacing,
+      required Color color,
+    }) {
+      if (isArabic) {
+        return GoogleFonts.cairo(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: color,
+        );
+      }
+      return GoogleFonts.plusJakartaSans(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        letterSpacing: letterSpacing,
+        color: color,
+      );
+    }
+
     final textTheme = baseText.copyWith(
-      displaySmall: GoogleFonts.bricolageGrotesque(
+      displaySmall: displayFont(
         fontSize: 32,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.9,
-        color: colorScheme.onSurface,
       ),
-      headlineMedium: GoogleFonts.bricolageGrotesque(
+      headlineMedium: displayFont(
         fontSize: 24,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.6,
-        color: colorScheme.onSurface,
       ),
-      headlineSmall: GoogleFonts.bricolageGrotesque(
+      headlineSmall: displayFont(
         fontSize: 21,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.5,
-        color: colorScheme.onSurface,
       ),
-      titleLarge: GoogleFonts.bricolageGrotesque(
+      titleLarge: displayFont(
         fontSize: 18,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
-        color: colorScheme.onSurface,
       ),
-      titleMedium: GoogleFonts.bricolageGrotesque(
+      titleMedium: displayFont(
         fontSize: 15,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.2,
-        color: colorScheme.onSurface,
       ),
-      titleSmall: GoogleFonts.plusJakartaSans(
+      titleSmall: bodyFont(
         fontSize: 13.5,
         fontWeight: FontWeight.w700,
         color: colorScheme.onSurface,
       ),
-      bodyMedium: GoogleFonts.plusJakartaSans(
+      bodyMedium: bodyFont(
         fontSize: 13,
         fontWeight: FontWeight.w500,
         color: colorScheme.onSurface,
       ),
-      bodySmall: GoogleFonts.plusJakartaSans(
+      bodySmall: bodyFont(
         fontSize: 11.5,
         fontWeight: FontWeight.w500,
         color: colorScheme.onSurfaceVariant,
       ),
-      labelLarge: GoogleFonts.plusJakartaSans(
+      labelLarge: bodyFont(
         fontSize: 13,
         fontWeight: FontWeight.w700,
         color: colorScheme.onSurface,
       ),
-      labelMedium: GoogleFonts.plusJakartaSans(
+      labelMedium: bodyFont(
         fontSize: 11,
         fontWeight: FontWeight.w700,
         color: colorScheme.onSurfaceVariant,
       ),
-      labelSmall: GoogleFonts.plusJakartaSans(
+      labelSmall: bodyFont(
         fontSize: 10,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.4,
@@ -332,10 +379,12 @@ abstract final class WishyTheme {
         style: FilledButton.styleFrom(
           shape: const StadiumBorder(),
           minimumSize: const Size(48, 48),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: isArabic
+              ? GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700)
+              : GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../services/wish_planner_service.dart';
 import '../services/wishy_controller.dart';
 import '../theme/wishy_theme.dart';
@@ -23,18 +24,13 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenWishes;
   final VoidCallback onOpenProfile;
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final budget = controller.budget;
-    final schedule = controller.schedule;
+    final schedule = controller.scheduleForLocale(isArabic: s.isArabic);
     final currentPeriod = schedule.currentPeriod;
     final spent = currentPeriod?.spentInPeriod ?? 0;
     final left = (budget.amountPerPeriod - spent).clamp(0.0, double.infinity);
@@ -44,6 +40,7 @@ class HomeScreen extends StatelessWidget {
 
     final comingUp = schedule.allScheduled.take(3).toList();
     final currentCount = currentPeriod?.wishes.length ?? 0;
+    final displayUnit = s.displayUnitLabel(budget.unitLabel);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 168),
@@ -60,7 +57,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          '${_greeting()}, ${budget.userName}',
+                          s.greetingLine(DateTime.now().hour, budget.userName),
                           style: context.textStyles.headlineSmall,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -76,7 +73,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Your next little win is getting closer.',
+                    s.homeSubtitle,
                     style: context.textStyles.bodySmall,
                   ),
                 ],
@@ -114,10 +111,10 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'THIS ${budget.cadenceShortUnit.toUpperCase()}\'S PLAN',
+                    s.thisPeriodPlanHeader(budget),
                     style: context.textStyles.labelSmall?.copyWith(
                       color: Colors.white.withValues(alpha: 0.88),
-                      letterSpacing: 1.0,
+                      letterSpacing: s.isArabic ? 0.0 : 1.0,
                     ),
                   ),
                   Icon(
@@ -144,7 +141,7 @@ class HomeScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      '${budget.unitLabel} / ${budget.cadenceShortUnit}',
+                      '$displayUnit / ${s.cadenceShortUnit(budget)}',
                       style: context.textStyles.bodySmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.88),
                       ),
@@ -153,13 +150,13 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              // Full-pill linear meter
+              // Full-pill linear meter (RTL-aware fill direction)
               ClipRRect(
                 borderRadius: BorderRadius.circular(WishyShapes.pill),
                 child: Container(
                   height: 7,
                   color: Colors.white.withValues(alpha: 0.25),
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: FractionallySizedBox(
                     widthFactor: fillRatio == 0 ? 0.04 : fillRatio,
                     child: Container(
@@ -178,14 +175,14 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${formatCoins(spent)} planned',
+                    s.plannedAmount(formatCoins(spent)),
                     style: context.textStyles.labelMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.92),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   Text(
-                    '${formatCoins(left)} left',
+                    s.leftAmount(formatCoins(left)),
                     style: context.textStyles.labelMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.92),
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -203,7 +200,7 @@ class HomeScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Coming up', style: context.textStyles.titleMedium),
+            Text(s.comingUp, style: context.textStyles.titleMedium),
             InkWell(
               onTap: onOpenPlan,
               borderRadius: BorderRadius.circular(WishyShapes.pill),
@@ -213,14 +210,16 @@ class HomeScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'See plan',
+                      s.seePlan,
                       style: context.textStyles.labelMedium?.copyWith(
                         color: context.colors.primary,
                       ),
                     ),
                     const SizedBox(width: 2),
                     Icon(
-                      Symbols.arrow_forward_rounded,
+                      isRtl
+                          ? Symbols.arrow_back_rounded
+                          : Symbols.arrow_forward_rounded,
                       size: 16,
                       color: context.colors.primary,
                     ),
@@ -245,7 +244,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Your wishlist is clear! Tap + to add a wish or let an AI agent add one via MCP.',
+                    s.homeEmptyWishes,
                     style: context.textStyles.bodySmall,
                   ),
                 ),
@@ -259,7 +258,8 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: TactileSurface(
                 borderRadius: WishyShapes.card,
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
                 onTap: () => showWishEditorSheet(
                   context,
                   controller: controller,
@@ -303,14 +303,14 @@ class HomeScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Your progress', style: context.textStyles.titleMedium),
+            Text(s.yourProgress, style: context.textStyles.titleMedium),
             InkWell(
               onTap: onOpenWishes,
               borderRadius: BorderRadius.circular(WishyShapes.pill),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Text(
-                  'View all',
+                  s.viewAll,
                   style: context.textStyles.labelMedium?.copyWith(
                     color: context.colors.primary,
                   ),
@@ -342,8 +342,14 @@ class HomeScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   currentCount > 0
-                      ? 'On track for $currentCount ${currentCount == 1 ? 'wish' : 'wishes'} this ${budget.cadenceShortUnit} within your ${formatCoins(budget.amountPerPeriod)}-${budget.unitLabel} plan.'
-                      : 'Building momentum toward "${schedule.currentPeriod?.savingTowardWish?.title ?? 'your next wish'}" — steady savings ahead.',
+                      ? s.onTrackMessage(
+                          count: currentCount,
+                          budget: budget,
+                          formattedBudget: formatCoins(budget.amountPerPeriod),
+                        )
+                      : s.buildingMomentumMessage(
+                          schedule.currentPeriod?.savingTowardWish?.title,
+                        ),
                   style: context.textStyles.bodyMedium?.copyWith(
                     fontSize: 12.5,
                     color: t.onMintContainer,

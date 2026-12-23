@@ -71,6 +71,7 @@ class _SculptedFloatingDockState extends State<SculptedFloatingDock>
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final dir = Directionality.of(context);
     final count = widget.tabs.length;
 
     return Padding(
@@ -181,8 +182,9 @@ class _SculptedFloatingDockState extends State<SculptedFloatingDock>
                                 ),
                                 // Luminous sliding trail flowing from previous to next button
                                 if (trailOpacity > 0.01)
-                                  Positioned(
-                                    left: trailMin,
+                                  Positioned.directional(
+                                    textDirection: dir,
+                                    start: trailMin,
                                     width: trailSpan,
                                     top: 2,
                                     bottom: 2,
@@ -214,17 +216,19 @@ class _SculptedFloatingDockState extends State<SculptedFloatingDock>
                       for (var i = 1; i < count; i++)
                         if (i != widget.currentIndex &&
                             i - 1 != widget.currentIndex)
-                          Positioned(
-                            left: i * slotWidth - 0.5,
+                          Positioned.directional(
+                            textDirection: dir,
+                            start: i * slotWidth - 0.5,
                             top: 15,
                             bottom: 15,
                             width: 1,
                             child: ColoredBox(color: t.trackDivider),
                           ),
 
-                      // Popping 3D Violet Switch Cap — exact slotWidth & full height
-                      Positioned(
-                        left: switchLeft,
+                      // Popping 3D Violet Switch Cap — exact slotWidth & full height (RTL-aware)
+                      Positioned.directional(
+                        textDirection: dir,
+                        start: switchLeft,
                         width: slotWidth,
                         top: 0,
                         bottom: 0,

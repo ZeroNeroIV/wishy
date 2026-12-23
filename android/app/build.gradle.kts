@@ -28,8 +28,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Strip unused AndroidX locale translations from resources.arsc.
-        resourceConfigurations += listOf("en")
+        // Strip unused AndroidX locale translations from resources.arsc (keep English & Arabic).
+        resourceConfigurations += listOf("en", "ar")
     }
 
     signingConfigs {

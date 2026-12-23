@@ -20,17 +20,28 @@ class WishPlannerService {
     'July', 'August', 'September', 'October', 'November', 'December',
   ];
 
+  static const _monthsShortAr = [
+    'ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون',
+    'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس',
+  ];
+
+  static const _monthsFullAr = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+
   PlanSchedule buildSchedule({
     required List<WishItem> wishes,
     required BudgetConfig config,
     DateTime? anchorDate,
+    bool isArabic = false,
   }) {
     final now = anchorDate ?? DateTime.now();
     final active = wishes.where((w) => !w.isAcquired).toList();
     final budget = config.amountPerPeriod <= 0 ? 1.0 : config.amountPerPeriod;
 
     if (active.isEmpty) {
-      final firstRange = _periodRange(now, config, 0);
+      final firstRange = _periodRange(now, config, 0, isArabic: isArabic);
       return PlanSchedule(
         periods: [
           PlannedPeriod(
@@ -64,7 +75,7 @@ class WishPlannerService {
     const maxPeriods = 120;
 
     while (queue.isNotEmpty && periodIdx < maxPeriods) {
-      final range = _periodRange(now, config, periodIdx);
+      final range = _periodRange(now, config, periodIdx, isArabic: isArabic);
       final startingBalance = balance;
       balance += budget;
 
@@ -92,6 +103,7 @@ class WishPlannerService {
             periodsNeeded: periodsNeeded,
             wasPackedIntoSpareRoom: false,
             config: config,
+            isArabic: isArabic,
           );
           final item = ScheduledWish(
             wish: head,
@@ -133,6 +145,7 @@ class WishPlannerService {
                 periodsNeeded: periodsNeeded,
                 wasPackedIntoSpareRoom: true,
                 config: config,
+                isArabic: isArabic,
               ),
               isMultiPeriod: periodsNeeded > 1,
             );
@@ -250,7 +263,42 @@ class WishPlannerService {
     required int periodsNeeded,
     required bool wasPackedIntoSpareRoom,
     required BudgetConfig config,
+    required bool isArabic,
   }) {
+    if (isArabic) {
+      final priLabel = switch (wish.priority) {
+        WishPriority.high => 'أولوية عالية',
+        WishPriority.medium => 'أولوية متوسطة',
+        WishPriority.low => 'أولوية منخفضة',
+      };
+      final unitPlural = switch (config.cadence) {
+        BudgetCadence.daily => periodsNeeded == 2 ? 'يومين' : '$periodsNeeded أيام',
+        BudgetCadence.weekly =>
+          periodsNeeded == 2 ? 'أسبوعين' : '$periodsNeeded أسابيع',
+        BudgetCadence.monthly =>
+          periodsNeeded == 2 ? 'شهرين' : '$periodsNeeded أشهر',
+        BudgetCadence.yearly =>
+          periodsNeeded == 2 ? 'سنتين' : '$periodsNeeded سنوات',
+        BudgetCadence.custom =>
+          periodsNeeded == 2 ? 'دورتين' : '$periodsNeeded دورات',
+      };
+      if (wish.isFromMcp && periodIndex == 0 && !wasPackedIntoSpareRoom) {
+        return '$priLabel · عبر ${wish.addedByAgent}';
+      }
+      if (wasPackedIntoSpareRoom) {
+        return periodIndex == 0
+            ? 'يناسب المساحة المتبقية الآن'
+            : 'مدمج في الفترة ${periodIndex + 1}';
+      }
+      if (periodsNeeded > 1) {
+        return '$priLabel · يتطلب ادخار $unitPlural';
+      }
+      if (periodIndex == 0) {
+        return '$priLabel · مناسب الآن';
+      }
+      return '$priLabel · مجدول لاحقاً';
+    }
+
     final unit = config.cadenceShortUnit;
     if (wish.isFromMcp && periodIndex == 0 && !wasPackedIntoSpareRoom) {
       return '${wish.priority.label} priority · via ${wish.addedByAgent}';
@@ -273,8 +321,9 @@ class WishPlannerService {
   (DateTime, DateTime, String, String) _periodRange(
     DateTime anchor,
     BudgetConfig config,
-    int index,
-  ) {
+    int index, {
+    required bool isArabic,
+  }) {
     final baseDay = DateTime(anchor.year, anchor.month, anchor.day);
 
     switch (config.cadence) {
@@ -284,6 +333,13 @@ class WishPlannerService {
         final month = (totalMonths % 12) + 1;
         final start = DateTime(year, month, 1);
         final end = DateTime(year, month + 1, 0);
+        if (isArabic) {
+          final short = _monthsShortAr[month - 1];
+          final title = index == 0
+              ? 'هذا الشهر · ${_monthsFullAr[month - 1]}'
+              : '${_monthsFullAr[month - 1]} $year';
+          return (start, end, short, title);
+        }
         final short = _monthsShort[month - 1];
         final title = index == 0
             ? 'This month · ${_monthsFull[month - 1]}'
@@ -293,6 +349,13 @@ class WishPlannerService {
       case BudgetCadence.weekly:
         final start = baseDay.add(Duration(days: index * 7));
         final end = start.add(const Duration(days: 6));
+        if (isArabic) {
+          final short = 'أ${index + 1}';
+          final title = index == 0
+              ? 'هذا الأسبوع'
+              : 'الأسبوع ${index + 1} · ${start.day} ${_monthsShortAr[start.month - 1]}';
+          return (start, end, short, title);
+        }
         final short = 'W${index + 1}';
         final title = index == 0
             ? 'This week'
@@ -301,6 +364,15 @@ class WishPlannerService {
 
       case BudgetCadence.daily:
         final start = baseDay.add(Duration(days: index));
+        if (isArabic) {
+          final short = index == 0 ? 'اليوم' : 'ي${index + 1}';
+          final title = index == 0
+              ? 'اليوم'
+              : index == 1
+                  ? 'غداً'
+                  : '${start.day} ${_monthsShortAr[start.month - 1]}';
+          return (start, start, short, title);
+        }
         final short = index == 0 ? 'NOW' : 'D${index + 1}';
         final title = index == 0
             ? 'Today'
@@ -314,13 +386,22 @@ class WishPlannerService {
         final start = DateTime(year, 1, 1);
         final end = DateTime(year, 12, 31);
         final short = '$year';
-        final title = index == 0 ? 'This year · $year' : 'Year $year';
+        final title = isArabic
+            ? (index == 0 ? 'هذه السنة · $year' : 'سنة $year')
+            : (index == 0 ? 'This year · $year' : 'Year $year');
         return (start, end, short, title);
 
       case BudgetCadence.custom:
         final step = config.customPeriodDays.clamp(1, 365);
         final start = baseDay.add(Duration(days: index * step));
         final end = start.add(Duration(days: step - 1));
+        if (isArabic) {
+          final short = 'ف${index + 1}';
+          final title = index == 0
+              ? 'الفترة الحالية ($step يوم)'
+              : 'الفترة ${index + 1} · ${start.day} ${_monthsShortAr[start.month - 1]}';
+          return (start, end, short, title);
+        }
         final short = 'P${index + 1}';
         final title = index == 0
             ? 'Current ${step}d cycle'

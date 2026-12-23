@@ -56,4 +56,46 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Wishy switches cleanly to Arabic RTL across all 4 tabs and New Wish sheet',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final controller = WishyController(enableMcpAutoStart: false);
+    await controller.initialize();
+    controller.setLocale(const Locale('ar'));
+
+    await tester.pumpWidget(WishyApp(controller: controller));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    // Verify RTL directionality and Arabic Home strings
+    expect(Directionality.of(tester.element(find.text('القادم قريباً'))),
+        TextDirection.rtl);
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('الأمنيات'), findsOneWidget);
+    expect(find.text('الخطة'), findsOneWidget);
+    expect(find.text('حسابي'), findsOneWidget);
+
+    // Navigate all 4 RTL tabs cleanly
+    await tester.tap(find.text('الأمنيات'));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('أمنياتك'), findsOneWidget);
+
+    await tester.tap(find.text('الخطة'));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('خطة أمنياتك'), findsOneWidget);
+
+    await tester.tap(find.text('حسابي'));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('خادم MCP المدمج'), findsOneWidget);
+    expect(find.text('العربية'), findsOneWidget);
+
+    // Return to Home and open Arabic New Wish sheet
+    await tester.tap(find.text('الرئيسية'));
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.tap(find.byTooltip('إضافة أمنية جديدة'));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('أمنية جديدة'), findsOneWidget);
+
+    controller.dispose();
+  });
 }

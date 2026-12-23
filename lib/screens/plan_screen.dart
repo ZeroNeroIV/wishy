@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../models/plan_schedule.dart';
 import '../services/wish_planner_service.dart';
 import '../services/wishy_controller.dart';
@@ -24,13 +25,15 @@ class _PlanScreenState extends State<PlanScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
     final budget = widget.controller.budget;
-    final schedule = widget.controller.schedule;
+    final schedule = widget.controller.scheduleForLocale(isArabic: s.isArabic);
     final periods = schedule.periods;
     final safeIndex = periods.isEmpty
         ? 0
         : _selectedPeriodIndex.clamp(0, periods.length - 1);
     final selectedPeriod = periods.isEmpty ? null : periods[safeIndex];
+    final displayUnit = s.displayUnitLabel(budget.unitLabel);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
@@ -42,10 +45,11 @@ class _PlanScreenState extends State<PlanScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Your wish plan', style: context.textStyles.headlineSmall),
+                  Text(s.yourWishPlanTitle,
+                      style: context.textStyles.headlineSmall),
                   const SizedBox(height: 2),
                   Text(
-                    'A flexible path, split across your budget.',
+                    s.planSubtitle,
                     style: context.textStyles.bodySmall,
                   ),
                 ],
@@ -79,7 +83,7 @@ class _PlanScreenState extends State<PlanScreen> {
           children: [
             Flexible(
               child: Text(
-                selectedPeriod?.title ?? 'No active wishes',
+                selectedPeriod?.title ?? s.noActiveWishes,
                 style: context.textStyles.titleMedium,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -100,7 +104,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '${budget.cadenceSubtitle} · ${formatCoins(budget.amountPerPeriod)}',
+                    '${s.cadenceSubtitle(budget)} · ${formatCoins(budget.amountPerPeriod)}',
                     style: context.textStyles.labelMedium?.copyWith(
                       color: t.onVioletContainer,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -131,7 +135,7 @@ class _PlanScreenState extends State<PlanScreen> {
                   final p = periods[i];
                   final active = i == safeIndex;
                   return Padding(
-                    padding: const EdgeInsets.only(right: 4),
+                    padding: const EdgeInsetsDirectional.only(end: 4),
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedPeriodIndex = i),
                       child: AnimatedContainer(
@@ -186,7 +190,7 @@ class _PlanScreenState extends State<PlanScreen> {
             period: period,
             isHighlighted: isHighlighted,
             isLast: i == periods.length - 1,
-            unitLabel: budget.unitLabel,
+            unitLabel: displayUnit,
             onTapPeriod: () => setState(() => _selectedPeriodIndex = i),
             onTapWish: (wish) => showWishEditorSheet(
               context,
@@ -220,6 +224,7 @@ class _PeriodTimelineNode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
 
     return IntrinsicHeight(
       child: Row(
@@ -278,13 +283,19 @@ class _PeriodTimelineNode extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          period.title.toUpperCase(),
-                          style: context.textStyles.labelSmall?.copyWith(
-                            color: context.colors.primary,
-                            letterSpacing: 0.7,
+                        Flexible(
+                          child: Text(
+                            s.isArabic
+                                ? period.title
+                                : period.title.toUpperCase(),
+                            style: context.textStyles.labelSmall?.copyWith(
+                              color: context.colors.primary,
+                              letterSpacing: s.isArabic ? 0.0 : 0.7,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${formatCoins(period.spentInPeriod)} / ${formatCoins(period.availableTotal)} $unitLabel',
                           style: context.textStyles.labelSmall?.copyWith(
@@ -319,12 +330,17 @@ class _PeriodTimelineNode extends StatelessWidget {
                               children: [
                                 Text(
                                   period.savingTowardWish != null
-                                      ? 'Saving for ${period.savingTowardWish!.title}'
-                                      : 'Buffer period',
+                                      ? s.savingFor(
+                                          period.savingTowardWish!.title,
+                                        )
+                                      : s.bufferPeriod,
                                   style: context.textStyles.titleSmall,
                                 ),
                                 Text(
-                                  'Carrying ${formatCoins(period.endingBalance)} $unitLabel into the next period',
+                                  s.carryingForward(
+                                    formatCoins(period.endingBalance),
+                                    unitLabel,
+                                  ),
                                   style: context.textStyles.bodySmall,
                                 ),
                               ],
@@ -407,7 +423,11 @@ class _PeriodTimelineNode extends StatelessWidget {
                           borderRadius: BorderRadius.circular(WishyShapes.pill),
                         ),
                         child: Text(
-                          'Carries ${formatCoins(period.endingBalance)} $unitLabel forward${period.savingTowardWish != null ? ' toward ${period.savingTowardWish!.title}' : ''}',
+                          s.carriesForwardWithTarget(
+                            formatCoins(period.endingBalance),
+                            unitLabel,
+                            period.savingTowardWish?.title,
+                          ),
                           style: context.textStyles.labelSmall,
                         ),
                       ),

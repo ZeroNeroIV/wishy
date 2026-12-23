@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../services/wishy_controller.dart';
 import '../theme/wishy_theme.dart';
 import '../widgets/sculpted_floating_dock.dart';
@@ -22,29 +23,6 @@ class WishyShell extends StatefulWidget {
 class _WishyShellState extends State<WishyShell> {
   int _currentIndex = 0;
   int _previousIndex = 0;
-
-  static const _tabs = [
-    WishyNavTab(
-      label: 'Home',
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-    ),
-    WishyNavTab(
-      label: 'Wishes',
-      icon: Icons.favorite_outline_rounded,
-      activeIcon: Icons.favorite_rounded,
-    ),
-    WishyNavTab(
-      label: 'Plan',
-      icon: Icons.calendar_month_outlined,
-      activeIcon: Icons.calendar_month_rounded,
-    ),
-    WishyNavTab(
-      label: 'You',
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-    ),
-  ];
 
   void _selectTab(int next) {
     if (next == _currentIndex) return;
@@ -81,8 +59,34 @@ class _WishyShellState extends State<WishyShell> {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
-    final movingRight = _currentIndex >= _previousIndex;
+    final s = context.l10n;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final movingForward = _currentIndex >= _previousIndex;
+    final dirFactor = isRtl ? -1.0 : 1.0;
     final showFab = _currentIndex == 0 || _currentIndex == 1;
+
+    final tabs = [
+      WishyNavTab(
+        label: s.navHome,
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_rounded,
+      ),
+      WishyNavTab(
+        label: s.navWishes,
+        icon: Icons.favorite_outline_rounded,
+        activeIcon: Icons.favorite_rounded,
+      ),
+      WishyNavTab(
+        label: s.navPlan,
+        icon: Icons.calendar_month_outlined,
+        activeIcon: Icons.calendar_month_rounded,
+      ),
+      WishyNavTab(
+        label: s.navYou,
+        icon: Icons.person_outline_rounded,
+        activeIcon: Icons.person_rounded,
+      ),
+    ];
 
     return AnimatedBuilder(
       animation: widget.controller,
@@ -104,92 +108,94 @@ class _WishyShellState extends State<WishyShell> {
               bottom: false,
               child: Stack(
                 children: [
-                // Directional M3 Shared-Axis Fade-In / Fade-Out page transition
-                Positioned.fill(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, animation) {
-                      final isIncoming = child.key == ValueKey(_pageKey(_currentIndex));
-                      final beginX = isIncoming
-                          ? (movingRight ? 0.06 : -0.06)
-                          : (movingRight ? -0.06 : 0.06);
-                      final slide = Tween<Offset>(
-                        begin: Offset(beginX, 0),
-                        end: Offset.zero,
-                      ).animate(animation);
-                      final scale = Tween<double>(
-                        begin: 0.975,
-                        end: 1.0,
-                      ).animate(animation);
+                  // Directional M3 Shared-Axis Fade-In / Fade-Out page transition (RTL-aware)
+                  Positioned.fill(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        final isIncoming =
+                            child.key == ValueKey(_pageKey(_currentIndex));
+                        final rawX = isIncoming
+                            ? (movingForward ? 0.06 : -0.06)
+                            : (movingForward ? -0.06 : 0.06);
+                        final slide = Tween<Offset>(
+                          begin: Offset(rawX * dirFactor, 0),
+                          end: Offset.zero,
+                        ).animate(animation);
+                        final scale = Tween<double>(
+                          begin: 0.975,
+                          end: 1.0,
+                        ).animate(animation);
 
-                      return FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: slide,
-                          child: ScaleTransition(
-                            scale: scale,
-                            child: child,
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: slide,
+                            child: ScaleTransition(
+                              scale: scale,
+                              child: child,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    child: _buildPage(_currentIndex),
+                        );
+                      },
+                      child: _buildPage(_currentIndex),
+                    ),
                   ),
-                ),
 
-                // Soft bottom mist fading scrolled content gently behind detached dock
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 110,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          stops: const [0.35, 1.0],
-                          colors: [
-                            t.canvasBg,
-                            t.canvasBg.withValues(alpha: 0.0),
-                          ],
+                  // Soft bottom mist fading scrolled content gently behind detached dock
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 110,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            stops: const [0.35, 1.0],
+                            colors: [
+                              t.canvasBg,
+                              t.canvasBg.withValues(alpha: 0.0),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
-                // Truly floating tactile peach FAB — cleanly clear above the detached dock
-                Positioned(
-                  right: 20,
-                  bottom: MediaQuery.of(context).padding.bottom + 98,
-                  child: TactileFab(
-                    visible: showFab,
-                    onPressed: () => showWishEditorSheet(
-                      context,
-                      controller: widget.controller,
+                  // Truly floating tactile peach FAB — cleanly clear above the detached dock (RTL-aware)
+                  PositionedDirectional(
+                    end: 20,
+                    bottom: MediaQuery.of(context).padding.bottom + 98,
+                    child: TactileFab(
+                      visible: showFab,
+                      tooltip: s.addNewWishTooltip,
+                      onPressed: () => showWishEditorSheet(
+                        context,
+                        controller: widget.controller,
+                      ),
                     ),
                   ),
-                ),
 
-                // Precision-flush detached sculpted floating pill dock
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: MediaQuery.of(context).padding.bottom,
-                  child: SculptedFloatingDock(
-                    tabs: _tabs,
-                    currentIndex: _currentIndex,
-                    onSelect: _selectTab,
+                  // Precision-flush detached sculpted floating pill dock
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: MediaQuery.of(context).padding.bottom,
+                    child: SculptedFloatingDock(
+                      tabs: tabs,
+                      currentIndex: _currentIndex,
+                      onSelect: _selectTab,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         );
       },
     );

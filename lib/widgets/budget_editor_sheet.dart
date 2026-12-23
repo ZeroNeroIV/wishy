@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/wishy_strings.dart';
 import '../models/budget_config.dart';
 import '../services/wish_planner_service.dart';
 import '../services/wishy_controller.dart';
@@ -79,6 +80,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final t = context.wishy;
+    final s = context.l10n;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -109,9 +111,10 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                 ),
                 Row(
                   children: [
-                    Text('Budget rhythm', style: context.textStyles.headlineSmall),
+                    Text(s.budgetRhythm, style: context.textStyles.headlineSmall),
                     const Spacer(),
                     IconButton(
+                      tooltip: s.closeTooltip,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Symbols.close_rounded),
                     ),
@@ -124,18 +127,19 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                       flex: 3,
                       child: TextFormField(
                         controller: _amountCtrl,
-                        keyboardType:
-                            const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(
-                          labelText: 'Budget per period',
-                          suffixIcon: Padding(
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: s.budgetPerPeriodLabel,
+                          suffixIcon: const Padding(
                             padding: EdgeInsets.all(12),
                             child: WishCoinIcon(size: 20),
                           ),
                         ),
                         validator: (v) {
                           final n = double.tryParse((v ?? '').trim());
-                          if (n == null || n <= 0) return 'Must be > 0';
+                          if (n == null || n <= 0) return s.mustBePositiveError;
                           return null;
                         },
                       ),
@@ -145,16 +149,16 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                       flex: 2,
                       child: TextFormField(
                         controller: _unitCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Unit label',
-                          hintText: 'coins',
+                        decoration: InputDecoration(
+                          labelText: s.unitLabelField,
+                          hintText: s.unitLabelHint,
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text('Period cadence', style: context.textStyles.titleSmall),
+                Text(s.periodCadence, style: context.textStyles.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -162,7 +166,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                   children: BudgetCadence.values.map((c) {
                     final selected = c == _cadence;
                     return ChoiceChip(
-                      label: Text(c.label),
+                      label: Text(s.cadenceLabel(c)),
                       selected: selected,
                       shape: const StadiumBorder(),
                       onSelected: (_) => setState(() => _cadence = c),
@@ -174,24 +178,24 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                   TextFormField(
                     controller: _customDaysCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Custom period length (days)',
-                      hintText: 'e.g. 14',
+                    decoration: InputDecoration(
+                      labelText: s.customDaysLabel,
+                      hintText: s.customDaysHint,
                     ),
                     validator: (v) {
                       final d = int.tryParse((v ?? '').trim());
                       if (d == null || d < 1 || d > 365) {
-                        return 'Enter 1 to 365 days';
+                        return s.customDaysError;
                       }
                       return null;
                     },
                   ),
                 ],
                 const SizedBox(height: 14),
-                Text('Planning style', style: context.textStyles.titleSmall),
+                Text(s.planningStyle, style: context.textStyles.titleSmall),
                 const SizedBox(height: 8),
-                ...PlanningStrategy.values.map((s) {
-                  final selected = s == _strategy;
+                ...PlanningStrategy.values.map((st) {
+                  final selected = st == _strategy;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: TactileSurface(
@@ -205,7 +209,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                         horizontal: 12,
                         vertical: 10,
                       ),
-                      onTap: () => setState(() => _strategy = s),
+                      onTap: () => setState(() => _strategy = st),
                       child: Row(
                         children: [
                           Icon(
@@ -222,9 +226,12 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(s.label, style: context.textStyles.titleSmall),
                                 Text(
-                                  s.description,
+                                  s.strategyLabel(st),
+                                  style: context.textStyles.titleSmall,
+                                ),
+                                Text(
+                                  s.strategyDescription(st),
                                   style: context.textStyles.bodySmall,
                                 ),
                               ],
@@ -238,9 +245,9 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Your display name',
-                    hintText: 'Maya',
+                  decoration: InputDecoration(
+                    labelText: s.displayNameLabel,
+                    hintText: s.displayNameHint,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -249,7 +256,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                   child: FilledButton.icon(
                     onPressed: _save,
                     icon: const Icon(Symbols.check_rounded),
-                    label: const Text('Update plan'),
+                    label: Text(s.updatePlan),
                   ),
                 ),
               ],
