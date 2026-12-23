@@ -94,7 +94,7 @@ jobs:
             echo ""
             echo "### Largest entries inside APK"
             echo '```'
-            unzip -lv "$APK_OUT" | sort -k3 -nr | head -n 15
+            unzip -lv "$APK_OUT" | sort -k3 -nr | awk 'NR <= 15'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
