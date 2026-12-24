@@ -84,8 +84,9 @@ GitHub Actions automatically tests and builds an ultra-compact **`arm64-v8a` rel
 - Automatic icon font tree-shaking (`99.4%–100%` reduction)
 
 Download the latest APK from:
-- **[GitHub Releases](https://github.com/ZeroNeroIV/wishy/releases)** (published automatically on `v*` tags)
-- **[GitHub Actions Artifacts](https://github.com/ZeroNeroIV/wishy/actions/workflows/android-apk.yml)** (built on every push to `master`)
+- **[Direct Latest APK (`wishy-arm64-v8a.apk`)](https://github.com/ZeroNeroIV/wishy/releases/latest/download/wishy-arm64-v8a.apk)**
+- **[GitHub Releases](https://github.com/ZeroNeroIV/wishy/releases)** (auto-bumped SemVer latest release on every push to `master`)
+- **[GitHub Actions Artifacts](https://github.com/ZeroNeroIV/wishy/actions/workflows/android-apk.yml)**
 
 ---
 
